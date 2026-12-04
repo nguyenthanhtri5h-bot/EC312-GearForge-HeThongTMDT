@@ -199,6 +199,45 @@ add_filter('pre_handle_404', static function (bool $handled, $wp_query): bool {
 }, 10, 2);
 
 add_action('template_redirect', static function (): void {
+    if (!gf_is_catalog_archive()) {
+        return;
+    }
+    $args = [];
+    foreach (['min_price', 'max_price', 'orderby', 'paged', 's'] as $key) {
+        if (isset($_GET[$key]) && is_string($_GET[$key])) {
+            $args[$key] = sanitize_text_field(wp_unslash($_GET[$key]));
+        }
+    }
+    foreach (wc_get_attribute_taxonomy_names() as $taxonomy) {
+        $attribute = substr($taxonomy, 3);
+        foreach (['filter_', 'query_type_'] as $prefix) {
+            $key = $prefix . $attribute;
+            if (isset($_GET[$key]) && is_string($_GET[$key])) {
+                $args[$key] = sanitize_text_field(wp_unslash($_GET[$key]));
+            }
+        }
+    }
+    if (is_search()) {
+        $args['s'] = get_search_query(false);
+    }
+    if (get_query_var('paged')) {
+        $args['paged'] = (int) get_query_var('paged');
+    }
+    $term = get_queried_object();
+    if ($term instanceof WP_Term) {
+        if (in_array($term->taxonomy, ['product_brand', 'pa_thuong-hieu'], true)) {
+            $args['brand'] = $term->slug;
+        } elseif ($term->taxonomy === 'product_cat') {
+            $args['category'] = $term->slug;
+        } else {
+            $args['termFilter'] = $term->taxonomy . ':' . $term->slug;
+        }
+    }
+    wp_safe_redirect(add_query_arg($args, home_url('/shop/')));
+    exit;
+}, 0);
+
+add_action('template_redirect', static function (): void {
     $mode = gf_get_flagship_page_mode();
     if ($mode === null) {
         return;
@@ -286,7 +325,7 @@ add_action('wp_enqueue_scripts', static function (): void {
     if (gf_is_flagship_front_request()) {
         wp_enqueue_style(
             'gearforge-flagship-fonts',
-            'https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap',
+            'https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Oswald:wght@600;700&display=swap',
             [],
             null
         );
@@ -1109,21 +1148,36 @@ function gf_flagship_extract_specs(WC_Product $product): array {
     $title = $product->get_name();
 
     $read_attr = static function (string $slug, string $label, string $meta_key) use ($product, $pid): string {
-        $val = $product->get_attribute($slug);
-        if ($val === '') {
-            $val = $product->get_attribute($label);
-        }
-        if ($val === '' && $meta_key !== '') {
+        $val = '';
+        if ($meta_key !== '') {
             $meta = get_post_meta($pid, $meta_key, true);
-            if (is_string($meta) && $meta !== '') {
-                $val = $meta;
+            if (is_string($meta) && trim($meta) !== '') {
+                $val = trim($meta);
             }
         }
-        $first = trim((string) explode(',', (string) $val)[0]);
-        if (substr_count($first, '(') > substr_count($first, ')')) {
-            $first = trim((string) preg_replace('/\s*\([^)]*$/', '', $first));
+        if ($val === '') {
+            $raw = $product->get_attribute($slug);
+            if ($raw === '') {
+                $raw = $product->get_attribute($label);
+            }
+            if ($raw !== '') {
+                $parts = array_values(array_filter(array_map('trim', explode(',', (string) $raw))));
+                usort($parts, static function (string $a, string $b): int {
+                    $gen = ['intel', 'amd', 'nvidia'];
+                    $ag  = in_array(mb_strtolower($a, 'UTF-8'), $gen, true) ? 0 : 1;
+                    $bg  = in_array(mb_strtolower($b, 'UTF-8'), $gen, true) ? 0 : 1;
+                    if ($ag !== $bg) {
+                        return $bg <=> $ag;
+                    }
+                    return mb_strlen($b, 'UTF-8') <=> mb_strlen($a, 'UTF-8');
+                });
+                $val = $parts[0] ?? '';
+            }
         }
-        return $first;
+        if (substr_count($val, '(') > substr_count($val, ')')) {
+            $val = trim((string) preg_replace('/\s*\([^)]*$/', '', $val));
+        }
+        return $val;
     };
 
     $cpu     = $read_attr('pa_cpu', 'CPU', '_gf_cpu');
@@ -1133,10 +1187,10 @@ function gf_flagship_extract_specs(WC_Product $product): array {
     $screen  = $read_attr('pa_man-hinh', 'Màn hình', '_gf_screen');
     $weight  = $read_attr('pa_trong-luong', 'Trọng lượng', '_gf_weight');
 
-    if ($cpu === '' && preg_match('/\b(Core Ultra\s*[579](?:\s*\d{3}[A-Z]*)?|Intel Core i[3579][-\s]\d{4,5}[A-Z]*|Ryzen AI\s*\d(?:\s*[A-Z0-9]+)?|Ryzen\s*[579][-\s]\d{4}[A-Z]*|Apple\s*M[1-4](?:\s*(?:Pro|Max))?)\b/iu', $title, $m)) {
+    if ($cpu === '' && preg_match('/\b(Core Ultra\s*[579](?:\s*\d{3}[A-Z]*)?|Intel Core i[3579][-\s]\d{4,5}[A-Z]*|Ryzen AI\s*\d(?:\s*[A-Z0-9]+)?|Ryzen\s*[579][-\s]\d{4}[A-Z]*|Apple\s*M[1-6](?:\s*(?:Pro|Max))?|M[1-6](?:\s*(?:Pro|Max))?)\b/iu', $title, $m)) {
         $cpu = trim($m[1]);
     }
-    if ($ram === '' && preg_match('/\b(8GB|16GB|24GB|32GB|64GB|128GB)\b/i', $title, $m)) {
+    if ($ram === '' && preg_match('/\b(8GB|16GB|24GB|32GB|36GB|48GB|64GB|128GB)\b/i', $title, $m)) {
         $ram = strtoupper($m[1]);
     }
     if ($gpu === '' && preg_match('/\b(RTX\s*\d{4}(?:\s*(?:Ti|SUPER|Ada))?|GTX\s*1650|RX\s*\d{4}[A-Z]*|Radeon\s*[0-9A-Z]+|Iris\s*Xe|Intel\s*Arc(?:\s*\d+)?)\b/iu', $title, $m)) {
@@ -1146,7 +1200,22 @@ function gf_flagship_extract_specs(WC_Product $product): array {
         $storage = strtoupper($m[1]) . ' NVMe';
     }
 
+    $is_pc           = has_term(['pc', 'pc-gaming', 'pc-do-hoa', 'pc-van-phong'], 'product_cat', $pid);
     $is_part_or_gear = has_term(['vga', 'ram', 'cpu', 'linh-kien', 'gear', 'chuot', 'ban-phim', 'lot-chuot'], 'product_cat', $pid);
+    if ($is_pc && $screen === '') {
+        $mb = trim((string) get_post_meta($pid, '_gf_mainboard', true));
+        $screen = $mb !== '' ? $mb : 'Case PC Custom';
+    }
+
+    $details_raw = get_post_meta($pid, '_gf_detail_specs', true);
+    $details     = [];
+    if (is_string($details_raw) && $details_raw !== '') {
+        $dec = json_decode($details_raw, true);
+        if (is_array($dec)) {
+            $details = array_values(array_slice(array_filter(array_map('strval', $dec)), 0, 4));
+        }
+    }
+
     return [
         'cpu'     => $cpu !== '' ? $cpu : ($is_part_or_gear ? 'Chính hãng GearForge' : 'Đang cập nhật'),
         'ram'     => $ram !== '' ? $ram : ($is_part_or_gear ? 'Bảo hành 36T' : '16GB DDR5'),
@@ -1154,6 +1223,7 @@ function gf_flagship_extract_specs(WC_Product $product): array {
         'storage' => $storage !== '' ? $storage : ($is_part_or_gear ? 'Fullbox VAT' : '512GB NVMe'),
         'screen'  => $screen !== '' ? $screen : ($is_part_or_gear ? 'Chính hãng' : '15.6" FHD/OLED'),
         'weight'  => $weight !== '' ? $weight : '1.7 kg',
+        'details' => $details,
     ];
 }
 
@@ -1471,6 +1541,48 @@ function gf_flagship_serialize_oms_order(int $order_id, bool $allow_demo_guest =
     ];
 }
 
+function gf_catalog_normalize(string $value): string {
+    return strtolower(remove_accents(trim(str_replace(['®', '™', '�'], ' ', $value))));
+}
+
+function gf_catalog_matches_spec(string $facet, string $value, string $spec): bool {
+    $value = gf_catalog_normalize($value);
+    if ($value === '' || $value === 'all') {
+        return true;
+    }
+    if (in_array($facet, ['ram', 'storage'], true) && preg_match('/^(\d+)\s*(gb|tb)(\+)?$/', $value, $target)) {
+        if (!preg_match('/\b(?:(\d+)\s*x\s*)?(\d+)\s*(gb|tb)\b/', $spec, $installed)) {
+            return false;
+        }
+        $expected = (int) $target[1] * ($target[2] === 'tb' ? 1024 : 1);
+        $capacity = (int) ($installed[1] ?: 1) * (int) $installed[2] * ($installed[3] === 'tb' ? 1024 : 1);
+        return isset($target[3]) ? $capacity >= $expected : $capacity === $expected;
+    }
+    $pattern = match ($facet . ':' . $value) {
+        'cpu:core i5' => '/\b(?:core\s*5|(?:core\s*)?i5)(?!\d)/',
+        'cpu:core i7/i9' => '/\b(?:core\s*[79]|(?:core\s*)?i[79])(?!\d)/',
+        'cpu:core ultra' => '/\bcore\s+ultra\b/',
+        'cpu:apple m' => '/\b(?:apple\s*)?m\d+(?![a-z0-9])/',
+        'gpu:integrated' => '/\b(?:integrated|onboard|uhd|iris|radeon\s+(?:graphics|[678]\d0m)|intel\s+(?:arc|graphics)|tich hop|apple)\b/',
+        'gpu:rtx 3050/4050' => '/\brtx\s*(?:3050|4050)\b/',
+        'gpu:rtx 4070+' => '/\brtx\s*[45]0[789]0\b/',
+        'gpu:rtx 50' => '/\brtx\s*50[5-9]0\b/',
+        default => null,
+    };
+    if ($facet === 'gpu' && $value === 'integrated' && preg_match('/\b(?:rtx|gtx|radeon\s*rx|arc\s*[ab]\d{3})\b/', $spec)) {
+        return false;
+    }
+    if ($pattern !== null) {
+        return preg_match($pattern, $spec) === 1;
+    }
+    $compact_value = preg_replace('/\s+/', '', $value);
+    $compact_spec = preg_replace('/\s+/', '', $spec);
+    if (in_array($facet, ['ram', 'storage'], true)) {
+        return preg_match('/(?<!\d)' . preg_quote($compact_value, '/') . '(?!\d)/', $compact_spec) === 1;
+    }
+    return str_contains($compact_spec, $compact_value);
+}
+
 /**
  * Query and filter WooCommerce catalog quickly across published products.
  */
@@ -1483,11 +1595,29 @@ function gf_flagship_query_catalog(array $params): array {
     $ram      = trim(sanitize_text_field((string) ($params['ram'] ?? '')));
     $gpu      = trim(sanitize_text_field((string) ($params['gpu'] ?? '')));
     $storage  = trim(sanitize_text_field((string) ($params['storage'] ?? '')));
+    $brand    = sanitize_title((string) ($params['brand'] ?? ''));
+    $minPrice = max(0, (float) ($params['minPrice'] ?? 0));
     $maxPrice = (float) ($params['maxPrice'] ?? 0);
     $sort     = sanitize_key((string) ($params['sort'] ?? 'featured'));
     $page     = max(1, (int) ($params['page'] ?? 1));
     $perPage  = max(1, min(48, (int) ($params['perPage'] ?? 12)));
-    $inStock  = !empty($params['inStockOnly']);
+    $inStock  = filter_var($params['inStockOnly'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    $archive_filters = [];
+    foreach (array_slice(explode(';', (string) ($params['termFilter'] ?? '')), 0, 16) as $entry) {
+        if (!str_contains($entry, ':')) {
+            continue;
+        }
+        [$taxonomy, $raw_slugs] = explode(':', $entry, 2);
+        $taxonomy = sanitize_key($taxonomy);
+        if ($taxonomy !== 'product_tag' && !in_array($taxonomy, wc_get_attribute_taxonomy_names(), true)) {
+            return ['items' => [], 'total' => 0, 'totalPages' => 1, 'page' => 1];
+        }
+        $require_all = str_contains($raw_slugs, '+');
+        $slugs = array_filter(array_map('sanitize_title', explode($require_all ? '+' : ',', $raw_slugs)));
+        if ($slugs) {
+            $archive_filters[] = [$taxonomy, $slugs, $require_all];
+        }
+    }
 
     $lookup = "{$wpdb->prefix}wc_product_meta_lookup";
     $rows   = $wpdb->get_results(
@@ -1503,12 +1633,15 @@ function gf_flagship_query_catalog(array $params): array {
         return ['items' => [], 'total' => 0, 'totalPages' => 1, 'page' => 1];
     }
 
+    $taxonomies = ['product_cat', 'pa_cpu', 'pa_ram', 'pa_gpu', 'pa_o-cung', 'pa_thuong-hieu', 'product_brand', 'product_visibility'];
+    $taxonomies = array_values(array_unique(array_merge($taxonomies, array_column($archive_filters, 0))));
+    $placeholders = implode(',', array_fill(0, count($taxonomies), '%s'));
     $term_rows = $wpdb->get_results(
-        "SELECT tr.object_id, tt.taxonomy, t.slug, t.name
+        $wpdb->prepare("SELECT tr.object_id, tt.taxonomy, t.slug, t.name
          FROM {$wpdb->term_relationships} tr
          INNER JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id
          INNER JOIN {$wpdb->terms} t ON tt.term_id = t.term_id
-         WHERE tt.taxonomy IN ('product_cat', 'pa_cpu', 'pa_ram', 'pa_gpu', 'pa_o-cung')",
+         WHERE tt.taxonomy IN ($placeholders)", $taxonomies),
         ARRAY_A
     );
 
@@ -1532,30 +1665,60 @@ function gf_flagship_query_catalog(array $params): array {
         'gear'             => ['gear', 'phu-kien', 'ban-phim', 'chuot', 'lot-chuot'],
     ];
 
+    $meta_map = array_fill_keys(array_column($rows, 'ID'), []);
+    $meta_rows = $wpdb->get_results(
+        "SELECT pm.post_id, pm.meta_key, pm.meta_value FROM {$wpdb->postmeta} pm
+         INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+         WHERE p.post_type = 'product' AND p.post_status = 'publish'
+           AND pm.meta_key IN ('_gf_cpu', '_gf_ram', '_gf_gpu', '_gf_storage', '_gf_brand', '_sku')",
+        ARRAY_A
+    );
+    foreach ($meta_rows ?: [] as $meta) {
+        $meta_map[(int) $meta['post_id']][$meta['meta_key']] = $meta['meta_value'];
+    }
+    $search_words = preg_split('/\s+/', gf_catalog_normalize($search), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
     $filtered = [];
     foreach ($rows as $row) {
-        $pid    = (int) $row['ID'];
-        $title  = (string) $row['post_title'];
-        $t_low  = function_exists('mb_strtolower') ? mb_strtolower($title, 'UTF-8') : strtolower($title);
-        $price  = (float) $row['price'];
-        $cats   = $tax_map[$pid]['product_cat']['slugs'] ?? [];
-        $cat_s  = implode(' ', $cats);
-        $cpus     = implode(' ', $tax_map[$pid]['pa_cpu']['names'] ?? []) . ' ' . $t_low;
-        $rams     = implode(' ', $tax_map[$pid]['pa_ram']['names'] ?? []) . ' ' . $t_low;
-        $gpus     = implode(' ', $tax_map[$pid]['pa_gpu']['names'] ?? []) . ' ' . $t_low;
-        $storages = implode(' ', $tax_map[$pid]['pa_o-cung']['names'] ?? []) . ' ' . $t_low;
+        $pid = (int) $row['ID'];
+        $meta = $meta_map[$pid];
+        $title = gf_catalog_normalize((string) $row['post_title']);
+        $price = (float) $row['price'];
+        $cats = $tax_map[$pid]['product_cat']['slugs'] ?? [];
+        $cat_s = implode(' ', $cats);
+        foreach ($archive_filters as [$taxonomy, $slugs, $require_all]) {
+            $matches = array_intersect($slugs, $tax_map[$pid][$taxonomy]['slugs'] ?? []);
+            if (!$matches || ($require_all && count($matches) !== count($slugs))) {
+                continue 2;
+            }
+        }
+        $visibility = $tax_map[$pid]['product_visibility']['slugs'] ?? [];
+        if (in_array('exclude-from-catalog', $visibility, true)
+            || ($inStock && $row['stock_status'] !== 'instock')
+            || $price < $minPrice || ($maxPrice > 0 && $price > $maxPrice)) {
+            continue;
+        }
 
-        if ($inStock && $row['stock_status'] !== 'instock') {
-            continue;
-        }
-        if ($maxPrice > 0 && $price > $maxPrice) {
-            continue;
-        }
-        if ($search !== '') {
-            $q_low = function_exists('mb_strtolower') ? mb_strtolower($search, 'UTF-8') : strtolower($search);
-            $blob  = $t_low . ' ' . $cat_s . ' ' . $cpus . ' ' . $rams . ' ' . $gpus . ' ' . $storages;
-            if (!str_contains($blob, $q_low)) {
+        $brands = array_merge(
+            $tax_map[$pid]['pa_thuong-hieu']['slugs'] ?? [],
+            $tax_map[$pid]['product_brand']['slugs'] ?? [],
+            isset($meta['_gf_brand']) ? [sanitize_title($meta['_gf_brand'])] : []
+        );
+        if ($brand !== '' && !in_array($brand, $brands, true)) {
+            $legacy_brand = $brand === 'apple' ? '(?:apple|macbook)' : preg_quote($brand, '/');
+            if ($brands || !preg_match('/\b' . $legacy_brand . '\b/i', $title)) {
                 continue;
+            }
+        }
+
+        $specs = [];
+        foreach (['cpu' => 'pa_cpu', 'ram' => 'pa_ram', 'gpu' => 'pa_gpu', 'storage' => 'pa_o-cung'] as $facet => $tax) {
+            $specs[$facet] = gf_catalog_normalize(($meta['_gf_' . $facet] ?? '') . ' ' . implode(' ', $tax_map[$pid][$tax]['names'] ?? []));
+        }
+        $blob = gf_catalog_normalize(implode(' ', [$title, $cat_s, implode(' ', $brands), implode(' ', $specs), $meta['_sku'] ?? '']));
+        foreach ($search_words as $word) {
+            if (!str_contains($blob, $word)) {
+                continue 2;
             }
         }
         if ($category !== '' && $category !== 'all') {
@@ -1565,60 +1728,9 @@ function gf_flagship_query_catalog(array $params): array {
                 continue;
             }
         }
-        if ($cpu !== '' && $cpu !== 'all') {
-            $c_low = strtolower($cpu);
-            if ($c_low === 'core i7/i9' || $c_low === 'i7/i9') {
-                if (!preg_match('/\b(core\s*i[79]|i[79][-\s]\d{4,5})/i', $cpus)) {
-                    continue;
-                }
-            } elseif ($c_low === 'core i5') {
-                if (!preg_match('/\b(core\s*i5|i5[-\s]\d{4,5})/i', $cpus)) {
-                    continue;
-                }
-            } elseif ($c_low === 'apple m') {
-                if (!preg_match('/\b(apple\s*m\d|m[1-4]\s*(?:pro|max)?|macbook)/i', $cpus)) {
-                    continue;
-                }
-            } elseif (!str_contains($cpus, $c_low)) {
-                continue;
-            }
-        }
-        if ($ram !== '' && $ram !== 'all') {
-            $r_low = strtolower($ram);
-            if ($r_low === '64gb+' || $r_low === '64gb') {
-                if (!str_contains($rams, '64gb') && !str_contains($rams, '128gb')) {
-                    continue;
-                }
-            } elseif (!str_contains($rams, $r_low)) {
-                continue;
-            }
-        }
-        if ($gpu !== '' && $gpu !== 'all') {
-            $g_low = strtolower($gpu);
-            if ($g_low === 'integrated') {
-                if (preg_match('/\b(rtx|gtx|rx\s*\d{4})\b/i', $gpus)) {
-                    continue;
-                }
-            } elseif ($g_low === 'rtx 3050/4050') {
-                if (!preg_match('/(3050|4050)/i', $gpus)) {
-                    continue;
-                }
-            } elseif ($g_low === 'rtx 4070+' || $g_low === 'rtx 4070') {
-                if (!preg_match('/(4070|4080|4090|5070|5080|5090)/i', $gpus)) {
-                    continue;
-                }
-            } elseif (!str_contains($gpus, $g_low)) {
-                continue;
-            }
-        }
-        if ($storage !== '' && $storage !== 'all') {
-            $s_low = strtolower($storage);
-            if ($s_low === '2tb+' || $s_low === '2tb') {
-                if (!preg_match('/\b(2\s*tb|4\s*tb|8\s*tb)\b/i', $storages)) {
-                    continue;
-                }
-            } elseif (!str_contains($storages, $s_low)) {
-                continue;
+        foreach (['cpu' => $cpu, 'gpu' => $gpu, 'ram' => $ram, 'storage' => $storage] as $facet => $value) {
+            if (!gf_catalog_matches_spec($facet, $value, $specs[$facet])) {
+                continue 2;
             }
         }
 
@@ -1760,7 +1872,11 @@ function gf_ajax_flagship_catalog(): void {
         'ram'      => $_REQUEST['ram'] ?? '',
         'gpu'      => $_REQUEST['gpu'] ?? '',
         'storage'  => $_REQUEST['storage'] ?? '',
+        'brand'    => $_REQUEST['brand'] ?? '',
+        'termFilter' => $_REQUEST['termFilter'] ?? '',
+        'minPrice' => $_REQUEST['minPrice'] ?? 0,
         'maxPrice' => $_REQUEST['maxPrice'] ?? 0,
+        'inStockOnly' => $_REQUEST['inStockOnly'] ?? false,
         'sort'     => $_REQUEST['sort'] ?? 'menu_order',
         'page'     => $_REQUEST['page'] ?? 1,
         'perPage'  => $_REQUEST['perPage'] ?? 12,

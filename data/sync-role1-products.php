@@ -177,13 +177,35 @@ $updated     = 0;
 $skipped     = 0;
 $csv_skus    = [];
 $meta_fields = [
-    'cpu'     => '_gf_cpu',
-    'ram'     => '_gf_ram',
-    'gpu'     => '_gf_gpu',
-    'o-cung'  => '_gf_storage',
-    'man-hinh'=> '_gf_screen',
+    'cpu'         => '_gf_cpu',
+    'ram'         => '_gf_ram',
+    'gpu'         => '_gf_gpu',
+    'o-cung'      => '_gf_storage',
+    'man-hinh'    => '_gf_screen',
     'thuong-hieu' => '_gf_brand',
 ];
+
+$is_generic_spec = static function (string $val): bool {
+    return in_array(mb_strtolower(trim($val), 'UTF-8'), ['intel', 'amd', 'nvidia', 'khác', 'other', 'đang cập nhật', ''], true);
+};
+$pick_richer_spec = static function (string $current, string $candidate) use ($is_generic_spec): string {
+    $candidate = trim($candidate);
+    if ($candidate === '') {
+        return $current;
+    }
+    if ($current === '') {
+        return $candidate;
+    }
+    $cur_gen  = $is_generic_spec($current);
+    $cand_gen = $is_generic_spec($candidate);
+    if ($cur_gen && !$cand_gen) {
+        return $candidate;
+    }
+    if (!$cur_gen && $cand_gen) {
+        return $current;
+    }
+    return mb_strlen($candidate, 'UTF-8') > mb_strlen($current, 'UTF-8') ? $candidate : $current;
+};
 
 while (($row = fgetcsv($handle)) !== false) {
     $sku = $get_col($row, 'SKU');
@@ -226,7 +248,8 @@ while (($row = fgetcsv($handle)) !== false) {
     if ($short_desc !== '') {
         $product->set_short_description($short_desc);
     }
-    $clean_desc = $name . ($short_desc !== '' ? ' — ' . $short_desc : '') . '. Chính hãng tại GearForge ĐHQG-HCM, hỗ trợ trả góp 0% thẻ sinh viên .edu.vn và bảo hành onsite KTX.';
+    $csv_desc   = $get_col($row, 'Description');
+    $clean_desc = $csv_desc !== '' ? $csv_desc : ($name . ($short_desc !== '' ? ' — ' . $short_desc : '') . '. Chính hãng tại GearForge ĐHQG-HCM, hỗ trợ trả góp 0% thẻ sinh viên .edu.vn và bảo hành onsite KTX.');
     $product->set_description($clean_desc);
 
     if ($regular_price !== '' && (float) $regular_price > 0) {
@@ -257,15 +280,41 @@ while (($row = fgetcsv($handle)) !== false) {
     $tax_terms_to_set = [];
     $wc_attributes    = [];
     $custom_attr_map  = [];
+    $best_meta_vals   = [];
+    $mainboard_val    = '';
+    $detail_specs     = [];
     $pos              = 0;
 
-    for ($i = 1; $i <= 17; $i++) {
+    $detail_attr_keys = [
+        'Loại bàn phím', 'Kiểu switch', 'Kết nối', 'Kết nối bàn phím', 'Đèn', 'Màu sắc',
+        'Socket', 'Số nhân', 'Số luồng', 'Tốc độ xử lý', 'Dung lượng VRAM', 'Kiểu bộ nhớ',
+        'Chipset', 'Dung lượng', 'DPI', 'Cảm biến', 'Tần số quét', 'Dòng Mainboard', 'Mainboard',
+    ];
+
+    for ($i = 1; $i <= 24; $i++) {
         $attr_name = $get_col($row, "Attribute {$i} name");
         $attr_vals = gf_sync_parse_attr_values($get_col($row, "Attribute {$i} value(s)"));
         if ($attr_name === '' || empty($attr_vals)) {
             continue;
         }
         $is_visible = $get_col($row, "Attribute {$i} visible") !== '0';
+
+        if ($attr_name === 'Mainboard' || $attr_name === 'Dòng Mainboard') {
+            $mainboard_val = $pick_richer_spec($mainboard_val, $attr_vals[0]);
+        }
+        if (in_array($attr_name, $detail_attr_keys, true) && count($detail_specs) < 6) {
+            $val_str = $attr_vals[0];
+            if ($attr_name === 'Số nhân') {
+                $val_str = "{$val_str} nhân";
+            } elseif ($attr_name === 'Số luồng') {
+                $val_str = "{$val_str} luồng";
+            } elseif ($attr_name === 'Đèn') {
+                $val_str = "LED {$val_str}";
+            }
+            if (!in_array($val_str, $detail_specs, true)) {
+                $detail_specs[] = $val_str;
+            }
+        }
 
         if (isset($global_attr_map[$attr_name])) {
             [$slug, ] = $global_attr_map[$attr_name];
@@ -274,6 +323,11 @@ while (($row = fgetcsv($handle)) !== false) {
                 $tax_terms_to_set[$taxonomy] = [];
             }
             $tax_terms_to_set[$taxonomy] = array_values(array_unique(array_merge($tax_terms_to_set[$taxonomy], $attr_vals)));
+            if (isset($meta_fields[$slug])) {
+                foreach ($attr_vals as $av) {
+                    $best_meta_vals[$meta_fields[$slug]] = $pick_richer_spec($best_meta_vals[$meta_fields[$slug]] ?? '', $av);
+                }
+            }
 
             if (!isset($wc_attributes[$taxonomy])) {
                 $attr_obj = new WC_Product_Attribute();
@@ -333,10 +387,23 @@ while (($row = fgetcsv($handle)) !== false) {
 
     foreach ($tax_terms_to_set as $taxonomy => $vals) {
         wp_set_object_terms($product_id, $vals, $taxonomy, false);
-        $short_slug = str_replace('pa_', '', $taxonomy);
-        if (isset($meta_fields[$short_slug]) && !empty($vals)) {
-            update_post_meta($product_id, $meta_fields[$short_slug], $vals[0]);
+    }
+    foreach ($meta_fields as $meta_key) {
+        if (!empty($best_meta_vals[$meta_key])) {
+            update_post_meta($product_id, $meta_key, $best_meta_vals[$meta_key]);
+        } else {
+            delete_post_meta($product_id, $meta_key);
         }
+    }
+    if ($mainboard_val !== '') {
+        update_post_meta($product_id, '_gf_mainboard', $mainboard_val);
+    } else {
+        delete_post_meta($product_id, '_gf_mainboard');
+    }
+    if (!empty($detail_specs)) {
+        update_post_meta($product_id, '_gf_detail_specs', wp_json_encode(array_slice($detail_specs, 0, 4), JSON_UNESCAPED_UNICODE));
+    } else {
+        delete_post_meta($product_id, '_gf_detail_specs');
     }
 
     if ($img_raw !== '') {
@@ -352,7 +419,7 @@ while (($row = fgetcsv($handle)) !== false) {
         }
         if (!empty($valid_imgs)) {
             update_post_meta($product_id, '_gf_external_image_url', $valid_imgs[0]);
-            $gallery_extra = array_slice($valid_imgs, 1, 5);
+            $gallery_extra = array_slice($valid_imgs, 1, 6);
             if (!empty($gallery_extra)) {
                 update_post_meta($product_id, '_gf_external_gallery_urls', wp_json_encode($gallery_extra));
             } else {

@@ -61,7 +61,7 @@ export function RiotFeaturedShelf() {
           <div>
             <span className="gf-home-shelf-kicker">SẴN KHO ĐHQG-HCM · GIAO KTX 2 GIỜ</span>
             <h2 id="gf-home-shelf-h" className="gf-home-shelf-h2">
-              Sản Phẩm Chủ Lực Trong Kho
+              Sản phẩm nổi bật
             </h2>
           </div>
 

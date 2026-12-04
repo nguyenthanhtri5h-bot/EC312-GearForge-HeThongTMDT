@@ -44,12 +44,16 @@ export function CatalogSection({ hideCategoryTabs = false }: { hideCategoryTabs?
     setSearchInput('');
     void fetchCatalog({
       search: '',
-      category: '',
+      category: filters.category,
       cpu: '',
       ram: '',
       gpu: '',
       storage: '',
-      maxPrice: 80000000,
+      brand: '',
+      termFilter: '',
+      minPrice: 0,
+      maxPrice: 0,
+      inStockOnly: false,
       sort: 'featured',
       page: 1,
     });
@@ -61,11 +65,11 @@ export function CatalogSection({ hideCategoryTabs = false }: { hideCategoryTabs?
         <div className={`gf-cat-head ${hideCategoryTabs ? 'is-compact' : ''}`}>
           <div>
             <h2 id="gf-catalog-heading" className="tc-h2">
-              {hideCategoryTabs ? 'Bộ lọc & Danh sách Thiết bị' : 'Danh mục Sản phẩm & Bộ lọc Thông số'}
+              Danh sách sản phẩm
             </h2>
             {!hideCategoryTabs && (
               <p className="gf-cat-sub">
-                Tìm đúng máy theo nhu cầu học tập, CPU, RAM, GPU, ổ cứng SSD &amp; mức ngân sách phù hợp.
+                Lọc theo giá và cấu hình để tìm máy phù hợp.
               </p>
             )}
           </div>
@@ -88,6 +92,8 @@ export function CatalogSection({ hideCategoryTabs = false }: { hideCategoryTabs?
             filters={filters}
             onUpdate={(patch) => void fetchCatalog(patch)}
             onResetAll={handleResetAll}
+            totalProducts={totalProducts}
+            loading={catalogLoading}
           />
 
           <div className="gf-shop-main">
@@ -102,6 +108,7 @@ export function CatalogSection({ hideCategoryTabs = false }: { hideCategoryTabs?
 
             <ShopSortBar
               sort={filters.sort}
+              totalProducts={totalProducts}
               onChange={(patch) => void fetchCatalog(patch)}
             />
 
@@ -113,7 +120,7 @@ export function CatalogSection({ hideCategoryTabs = false }: { hideCategoryTabs?
               </div>
             ) : products.length === 0 ? (
               <div className="gf-empty-state">
-                <p>Không tìm thấy sản phẩm khớp bộ lọc hiện tại.</p>
+                <p>Không có sản phẩm phù hợp. Thử bỏ bớt bộ lọc hoặc tìm bằng từ khóa khác.</p>
                 <button
                   type="button"
                   className="gf-mini-pill is-active"
@@ -134,8 +141,8 @@ export function CatalogSection({ hideCategoryTabs = false }: { hideCategoryTabs?
                     style={{ '--gf-span': 4 - (products.length % 4) } as CSSProperties}
                   >
                     <span className="gf-grid-helper-badge">TƯ VẤN SINH VIÊN ĐHQG</span>
-                    <strong>Chưa chắc cấu hình phù hợp ngành học?</strong>
-                    <span>Mở Dự Toán Trả Góp 0% &amp; Gợi Ý Theo Ngành (CNTT, AI, Đồ họa) →</span>
+                    <strong>Bạn muốn trả bao nhiêu mỗi tháng?</strong>
+                    <span>Ước tính khoản trả góp →</span>
                   </a>
                 )}
               </div>

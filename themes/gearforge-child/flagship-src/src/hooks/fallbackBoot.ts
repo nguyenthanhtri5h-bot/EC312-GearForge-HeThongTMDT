@@ -1,4 +1,4 @@
-import type { CartState, CompareItem, FilterParams, GearForgeBoot, GearForgeProduct, InstallmentCalcResult } from '../types/gearforge';
+import type { CartState, CompareItem, GearForgeBoot, GearForgeProduct, InstallmentCalcResult } from '../types/gearforge';
 
 const ASSET_ROOT = '/wp-content/themes/gearforge-child/assets/flagship/vibe/hardware';
 
@@ -154,38 +154,6 @@ export function calcFallbackInstallment(price: number, downPct: number, months: 
   const interest = Math.round(loan * (rate / 100) * months);
   const monthly = months > 0 ? Math.round((loan + interest) / months / 1000) * 1000 : 0;
   return { downpayment_amount: down, loan_principal: loan, monthly_amount: monthly, total_payable: down + loan + interest, interest_rate: rate, months };
-}
-
-export function filterLocalProducts(list: GearForgeProduct[], next: FilterParams): GearForgeProduct[] {
-  const q = next.search.trim().toLowerCase();
-  const catAliases: Record<string, string[]> = {
-    'laptop-gaming': ['laptop-gaming'],
-    gaming: ['laptop-gaming'],
-    'laptop-ultrabook': ['laptop-van-phong', 'laptop-do-hoa', 'laptop-sinh-vien'],
-    ultrabook: ['laptop-van-phong', 'laptop-do-hoa', 'laptop-sinh-vien'],
-    'pc-workstation': ['pc', 'pc-nguyen-bo', 'pc-gaming', 'pc-do-hoa', 'pc-van-phong', 'pc-van-phong-do-hoa'],
-    workstation: ['pc', 'pc-nguyen-bo', 'pc-gaming', 'pc-do-hoa', 'pc-van-phong', 'pc-van-phong-do-hoa'],
-    'linh-kien': ['linh-kien', 'cpu', 'ram', 'vga', 'ram-ssd'],
-    gear: ['gear', 'phu-kien', 'ban-phim', 'chuot', 'lot-chuot', 'ban-phim-co', 'chuot-gaming', 'tai-nghe', 'ram-ssd', 'balo-de-tan-nhiet'],
-  };
-  const filtered = list.filter((p) => {
-    if (q && !`${p.name} ${p.specs.cpu || ''} ${p.specs.gpu || ''} ${p.specs.storage || ''}`.toLowerCase().includes(q)) return false;
-    if (next.category) {
-      const targets = catAliases[next.category] || [next.category];
-      if (!targets.includes(p.categorySlug)) return false;
-    }
-    if (next.cpu && !(p.specs.cpu || '').toLowerCase().includes(next.cpu.toLowerCase())) return false;
-    if (next.ram && !(p.specs.ram || '').toLowerCase().includes(next.ram.toLowerCase())) return false;
-    if (next.gpu && !(p.specs.gpu || '').toLowerCase().includes(next.gpu.toLowerCase())) return false;
-    if (next.storage && !(p.specs.storage || '').toLowerCase().includes(next.storage.toLowerCase())) return false;
-    return p.price <= next.maxPrice;
-  });
-  return [...filtered].sort((a, b) => {
-    if (next.sort === 'price_asc') return a.price - b.price;
-    if (next.sort === 'price_desc') return b.price - a.price;
-    if (next.sort === 'newest') return b.id - a.id;
-    return 0;
-  });
 }
 
 export function recalcLocalCart(items: CartState['items'], prev: CartState): CartState {

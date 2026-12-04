@@ -17,7 +17,7 @@ function calcDiscountPct(regular: number, current: number): number {
   return Math.max(1, Math.min(45, Math.round(((regular - current) / regular) * 100)));
 }
 
-function SpecIcon({ kind }: { kind: 'cpu' | 'gpu' | 'ram' | 'extra' }) {
+function SpecIcon({ kind }: { kind: 'cpu' | 'gpu' | 'ram' | 'extra' | 'screen' }) {
   if (kind === 'cpu') {
     return (
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -36,6 +36,13 @@ function SpecIcon({ kind }: { kind: 'cpu' | 'gpu' | 'ram' | 'extra' }) {
     return (
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path d="M3 7h18v10H3zM7 7v10M12 7v10M17 7v10" />
+      </svg>
+    );
+  }
+  if (kind === 'screen') {
+    return (
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
       </svg>
     );
   }
@@ -69,7 +76,7 @@ export function StorefrontProductCard({ product, compact = false, showFlashBar =
     <article className="gf-prod-card">
       <div
         ref={media.wrapRef}
-        className={`gf-prod-media-wrap ${media.isHovered ? 'is-hovered' : ''}`}
+        className={`gf-prod-media-wrap ${media.isHovered ? 'is-hovered' : ''} ${media.showAngle2 ? 'is-swapped' : ''}`}
         onMouseEnter={() => media.setHovered(true)}
         onMouseLeave={() => media.setHovered(false)}
       >
@@ -94,7 +101,8 @@ export function StorefrontProductCard({ product, compact = false, showFlashBar =
               aria-hidden="true"
               className="gf-prod-img gf-prod-img--angle2"
               {...media.imgProps}
-              style={{ opacity: media.isHovered && media.angle2Ready ? 1 : 0 }}
+              onLoad={media.onAngle2Load}
+              onError={media.onAngle2Error}
             />
           )}
         </a>
@@ -103,6 +111,13 @@ export function StorefrontProductCard({ product, compact = false, showFlashBar =
         <span className={`gf-prod-stock ${isOut ? 'is-out' : ''}`}>
           {isOut ? 'Hết hàng' : 'Sẵn kho'}
         </span>
+
+        {media.hasSecondAngle && (
+          <span className="xg-angle-dots" aria-hidden="true">
+            <span className={`xg-angle-dot ${!media.showAngle2 ? 'is-on' : ''}`} />
+            <span className={`xg-angle-dot ${media.showAngle2 ? 'is-on' : ''}`} />
+          </span>
+        )}
 
         <button
           type="button"
@@ -117,14 +132,18 @@ export function StorefrontProductCard({ product, compact = false, showFlashBar =
       <div className="gf-prod-body">
         <span className="gf-prod-kicker">{product.category}</span>
         <h3 className="gf-prod-title">
-          <a href={product.permalink} className="gf-prod-title-link" title={product.name}>
-            {product.name}
+          <a href={product.permalink} className="gf-prod-title-link" title={product.name} aria-label={product.name}>
+            {product.name.replace(/\s+\((?:AMD Ryzen|Intel Core|Core [iu]|Ryzen |CPU )[^()]*\/[^()]+\)$/i, '')}
           </a>
         </h3>
 
         <div className="xg-spec-2x2" aria-label="Thông số tóm tắt">
           {specs.map((sp) => (
-            <div key={sp.kind} className="xg-spec-cell" title={sp.title}>
+            <div
+              key={sp.kind}
+              className={`xg-spec-cell ${sp.kind === 'screen' ? 'is-full' : ''}`}
+              title={sp.title}
+            >
               <SpecIcon kind={sp.kind} />
               <span>{sp.label}</span>
             </div>
@@ -139,7 +158,7 @@ export function StorefrontProductCard({ product, compact = false, showFlashBar =
           {!compact && (
             <div className="xg-sv-hook">
               {effectivePrice >= 3000000
-                ? `Góp 0% .edu.vn chỉ từ ${formatVnd(monthly)}/th`
+                ? `Góp dự kiến ${formatVnd(monthly)}/tháng`
                 : 'Chính hãng ĐHQG · Giao KTX 2 giờ'}
             </div>
           )}
@@ -159,7 +178,7 @@ export function StorefrontProductCard({ product, compact = false, showFlashBar =
             disabled={isOut}
             onClick={() => void addToCart(product.id, 1)}
           >
-            {isOut ? 'Hết hàng' : 'Thêm giỏ'}
+            {isOut ? 'Hết hàng' : 'Thêm vào giỏ'}
           </button>
           <button
             type="button"

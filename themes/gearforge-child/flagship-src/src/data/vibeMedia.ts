@@ -22,8 +22,10 @@ export function vibeUrl(relPath: string): string {
 }
 
 export const VIBE_VIDEOS = {
+  posterHeroMobile: vibeUrl('videos/hero-mobile.webp'),
   heroShowcase: vibeUrl('videos/gf-hero-showcase-1080p.mp4?v=4k60'),
   heroRiotCinematic: vibeUrl('videos/gf-hero-riot-1080p.mp4?v=4k60'),
+  heroRiotPreview: vibeUrl('videos/gf-hero-riot-preview-v2.mp4'),
   labPc: vibeUrl('videos/gf-pc-build-1080p.mp4?v=4k60'),
   campusLaptop: vibeUrl('videos/gf-desk-orbit-1080p.mp4?v=4k60'),
   deskOrbit: vibeUrl('videos/gf-desk-orbit-1080p.mp4?v=4k60'),

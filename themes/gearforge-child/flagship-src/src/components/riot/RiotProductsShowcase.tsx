@@ -128,7 +128,7 @@ export function RiotProductsShowcase() {
     >
       <div className="gf-riot-wrap">
         <div className="gf-riot-head">
-          <h2 id="riot-showcase-h" className="gf-riot-h2">Dòng Máy Chủ Lực</h2>
+          <h2 id="riot-showcase-h" className="gf-riot-h2">Khám phá các dòng máy</h2>
           <div className="gf-riot-nav-pair" aria-label="Điều hướng dòng máy chủ lực">
             <button type="button" className="gf-riot-nav-txt" aria-label="Dòng máy trước" onClick={() => emblaApi?.scrollPrev()}>
               &larr;

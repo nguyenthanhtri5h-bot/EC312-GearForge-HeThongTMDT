@@ -5,6 +5,7 @@ export interface ProductSpecs {
   storage?: string;
   screen?: string;
   weight?: string;
+  details?: string[];
 }
 
 export interface GearForgeProduct {
@@ -89,7 +90,11 @@ export interface FilterParams {
   ram: string;
   gpu: string;
   storage: string;
+  brand: string;
+  termFilter: string;
+  minPrice: number;
   maxPrice: number;
+  inStockOnly: boolean;
   sort: string;
   page: number;
   perPage: number;

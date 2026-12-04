@@ -60,4 +60,4 @@
 ## 4. Việc cần làm ngay khi bật lại máy
 1. Bật Docker Desktop và đảm bảo 2 container `gearforge_wp`, `gearforge_mysql` chạy (`http://localhost:8080`).
 2. Kiểm tra `git status` trên nhánh `integrate/riot-xgear-h1`, rà soát diff và **`git commit` + `git push`** trước khi kéo lên VPS.
-3. Trên VPS thật (Ubuntu + Nginx + SSL), thực hiện đúng 5 bước trong `VPS-DEPLOY-CHECKLIST.md` (`gf-vault` ra ngoài webroot `chmod 700`, Nginx `set_real_ip_from` Cloudflare + `mp4` Byte-Range + `Cache-Control`, `wp search-replace --precise`, `certbot`, cron hệ thống, và chạy lại `verify-role4.php`).
+3. Chạy lại `verify-role4.php` trên staging dùng cơ sở dữ liệu và vault thử nghiệm riêng. Khi triển khai VPS, dùng `VPS-DEPLOY-CHECKLIST.md` để cấu hình vault, HTTPS, cron, cache và kiểm tra các trang công khai.

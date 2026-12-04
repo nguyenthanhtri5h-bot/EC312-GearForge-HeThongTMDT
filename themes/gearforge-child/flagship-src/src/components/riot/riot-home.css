@@ -37,7 +37,7 @@
 
 .gf-riot-h2 {
   margin: 0;
-  font-family: var(--gf-font-display);
+  font-family: var(--gf-font-headline);
   font-size: clamp(28px, 2.8vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -483,7 +483,7 @@
 .gf-riot-split-h2 {
   margin: 0;
   max-width: 500px;
-  font-family: var(--gf-font-display);
+  font-family: var(--gf-font-headline);
   font-size: clamp(32px, 3vw, 44px);
   font-weight: 700;
   line-height: 1.16;

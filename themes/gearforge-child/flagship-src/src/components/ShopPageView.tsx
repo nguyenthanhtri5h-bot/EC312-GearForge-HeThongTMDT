@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import { SHOP_BRANCH_CARDS, SHOP_MEDIA_DATA } from '../data/subpageBandsData';
 import { useGearForgeStore } from '../hooks/useGearForgeStore';
 import { CatalogSection } from './CatalogSection';
@@ -16,47 +15,21 @@ const SHOP_TABS = [
   { label: 'GEAR & PHỤ KIỆN', slug: 'gear' },
 ];
 
-function resolveInitialCategoryFromUrl(): string {
-  if (typeof window === 'undefined') return '';
-  const q = new URLSearchParams(window.location.search);
-  const qCat = q.get('category') || '';
-  if (qCat) return qCat;
-  const path = window.location.pathname.toLowerCase();
-  if (path.includes('laptop-gaming')) return 'laptop-gaming';
-  if (path.includes('laptop-do-hoa') || path.includes('laptop-van-phong')) return 'laptop-ultrabook';
-  if (path.includes('pc-nguyen-bo') || path.includes('pc-gaming')) return 'pc-workstation';
-  if (path.includes('linh-kien')) return 'linh-kien';
-  if (path.includes('phu-kien')) return 'gear';
-  return '';
-}
-
 export function ShopPageView() {
-  const { openDrawer, fetchCatalog, filters, products, totalPages, navigateToPage } = useGearForgeStore();
-  const syncedUrlRef = useRef(false);
-
-  useEffect(() => {
-    if (syncedUrlRef.current) return;
-    syncedUrlRef.current = true;
-    const initCat = resolveInitialCategoryFromUrl();
-    if (initCat && filters.category !== initCat) {
-      void fetchCatalog({ category: initCat, page: 1, perPage: 24 });
-    } else if (!initCat && (products.length !== 24 || totalPages <= 1)) {
-      void fetchCatalog({ category: '', page: 1, perPage: 24 });
-    }
-  }, [fetchCatalog, filters.category, products.length, totalPages]);
+  const { openDrawer, fetchCatalog, filters, navigateToPage } = useGearForgeStore();
 
   return (
     <main className="tc gf-shop-page" id="tc-shop">
       <RiotSubpageHero
-        crumbLabel="Trang chủ / Kho Sản Phẩm"
-        title="Kho Cấu Hình ĐHQG"
+        crumbLabel="Trang chủ / Sản phẩm"
+        title="Laptop, PC và phụ kiện"
         action={
           <button
             type="button"
             className="gf-shop-hero-cta"
             onClick={() => openDrawer('installment')}
           >
-            Trả góp 0% · Duyệt .edu.vn
+            Tính trả góp
           </button>
         }
       >
@@ -96,7 +69,7 @@ export function ShopPageView() {
 
       <SubpageCardsBand
         kicker="CHỌN NHANH THEO NHÓM NGÀNH ĐHQG"
-        heading="Lọc Bộ Sưu Tập Theo Nhu Cầu Giảng Đường"
+        heading="Chọn máy theo ngành học"
         cards={SHOP_BRANCH_CARDS.map((b) => ({
           id: b.id,
           tag: b.tag,

@@ -10,14 +10,20 @@ const SORT_OPTIONS = [
 
 interface Props {
   sort: string;
+  totalProducts: number;
   onChange: (patch: Partial<FilterParams>) => void;
 }
 
-export function ShopSortBar({ sort, onChange }: Props) {
+export function ShopSortBar({ sort, totalProducts, onChange }: Props) {
   const normalized = !sort || sort === 'menu_order' ? 'featured' : sort;
 
   return (
     <div className="gf-sort-bar" role="group" aria-label="Sắp xếp sản phẩm">
+      <span className="gf-sort-mobile-count" aria-live="polite"><strong>{totalProducts}</strong> sản phẩm</span>
+      <select className="gf-sort-select" aria-label="Sắp xếp sản phẩm" value={normalized}
+        onChange={(event) => onChange({ sort: event.target.value, page: 1 })}>
+        {SORT_OPTIONS.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
+      </select>
       <span className="gf-sort-label">Sắp xếp:</span>
       <div className="gf-sort-btns">
         {SORT_OPTIONS.map((opt) => {

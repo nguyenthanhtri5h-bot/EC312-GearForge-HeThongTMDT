@@ -70,7 +70,7 @@ export function RiotDealsBento() {
   const sideItems: NewsRowItem[] = [
     {
       id: 'deal-2',
-      tag: `FLASH DEAL · ${deal2Cat}`,
+      tag: `ƯU ĐÃI · ${deal2Cat}`,
       title: deal2 ? cleanShortName(deal2.name) : 'Custom PC Nova RTX 4070 Super',
       priceText: deal2 ? formatVnd(deal2.salePrice && deal2.salePrice > 0 ? deal2.salePrice : deal2.price) : undefined,
       thumb: hw.realEsportsDual,
@@ -78,7 +78,7 @@ export function RiotDealsBento() {
     },
     {
       id: 'deal-3',
-      tag: `FLASH DEAL · ${deal3Cat}`,
+      tag: `ƯU ĐÃI · ${deal3Cat}`,
       title: deal3 ? cleanShortName(deal3.name) : 'Combo Phím Cơ & Chuột Esports ĐHQG',
       priceText: deal3 ? formatVnd(deal3.salePrice && deal3.salePrice > 0 ? deal3.salePrice : deal3.price) : undefined,
       thumb: deal3Thumb,
@@ -87,14 +87,14 @@ export function RiotDealsBento() {
     {
       id: 'sv-0',
       tag: 'TÀI CHÍNH · 0% .EDU.VN',
-      title: 'Duyệt Trả Góp 0% Qua Email .edu.vn Trong 2 Giờ',
+      title: 'Xem điều kiện trả góp với email .edu.vn',
       thumb: hw.realStudentEduDesk,
       action: () => openDrawer('installment'),
     },
     {
       id: 'oms-check',
-      tag: 'OMS · BẢO HÀNH S/N',
-      title: 'Tra Cứu Serial Chính Hãng & Hóa Đơn VAT ĐHQG',
+      tag: 'SAU KHI MUA',
+      title: 'Tra cứu bảo hành và hóa đơn',
       thumb: hw.realSerialHardware,
       action: () => navigateToPage('tracking'),
     },
@@ -104,7 +104,7 @@ export function RiotDealsBento() {
     <section id="diem-nong" className="gf-riot-sec gf-riot-deals" aria-labelledby="riot-deals-h">
       <div className="gf-riot-wrap">
         <div className="gf-riot-head">
-          <h2 id="riot-deals-h" className="gf-riot-h2">Điểm Nóng &amp; Deal Tựu Trường</h2>
+          <h2 id="riot-deals-h" className="gf-riot-h2">Ưu đãi cho sinh viên</h2>
           <button type="button" className="gf-riot-all-btn" onClick={() => navigateToPage('shop')}>
             XEM TẤT CẢ
           </button>
@@ -120,7 +120,7 @@ export function RiotDealsBento() {
               <img src={hw.realGamingLaptop} alt={heroDeal?.name || 'Deal Tựu Trường ĐHQG GearForge'} />
               {heroPct > 0 && <span className="gf-riot-lead-badge">-{heroPct}%</span>}
             </div>
-            <h3 className="gf-riot-lead-title">{`Mùa Tựu Trường ĐHQG 2026 — ${shortName}`}</h3>
+            <h3 className="gf-riot-lead-title">{shortName}</h3>
             {heroPrice > 0 && (
               <div className="gf-riot-lead-price-row">
                 <strong>{formatVnd(heroPrice)}</strong>
@@ -129,7 +129,7 @@ export function RiotDealsBento() {
             )}
             <span className="gf-riot-meta-row">
               <CrestIcon size={16} />
-              <span>{heroPct > 0 ? `FLASH DEAL · -${heroPct}%` : 'ƯU ĐÃI ĐỘC QUYỀN ĐHQG'}</span>
+              <span>{heroPct > 0 ? `ƯU ĐÃI · -${heroPct}%` : 'ƯU ĐÃI ĐỘC QUYỀN ĐHQG'}</span>
             </span>
           </button>
 

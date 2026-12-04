@@ -2,7 +2,7 @@
 /**
  * GearForge Core (Role 4) Regression & Security Verification Suite.
  *
- * Usage inside Docker:
+ * Usage inside disposable Docker with WP_ENVIRONMENT_TYPE=local:
  *   docker exec gearforge_wp php /var/www/html/wp-content/plugins/gearforge-core/tests/verify-role4.php
  */
 
@@ -12,6 +12,11 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once '/var/www/html/wp-load.php';
+
+if (!in_array(wp_get_environment_type(), ['local', 'staging'], true)) {
+    fwrite(STDERR, "Role 4 verification requires a disposable local or staging database.\n");
+    exit(2);
+}
 
 $failures = 0;
 $passed   = 0;

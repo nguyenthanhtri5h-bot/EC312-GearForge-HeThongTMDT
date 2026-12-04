@@ -1,5 +1,6 @@
 :root {
   --gf-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --gf-font-headline: 'Oswald', 'Barlow Semi Condensed', 'Inter', system-ui, sans-serif;
   --gf-font-display: 'Barlow', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --gf-font-condensed: 'Barlow Semi Condensed', 'Barlow', 'Inter', system-ui, sans-serif;
   --gf-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;

@@ -1,10 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { apiCalcInstallment, apiFetchCatalog, apiLookupOms, apiPostCart, apiPostCompare } from './apiClient';
-import { filterLocalProducts, getInitialBoot, normalizeCompareItems, recalcLocalCart } from './fallbackBoot';
-import { detectModeFromLocation, resolveDrawerPageMode, resolvePageUrl } from './pageRoutes';
+import { getInitialBoot, normalizeCompareItems, recalcLocalCart } from './fallbackBoot';
+import { filterLocalProducts } from './filterLocalProducts';
+import { detectModeFromLocation, resolveDrawerPageMode, resolvePageUrl, readShopUrl, syncShopUrl } from './pageRoutes';
 import type { CartState, CompareItem, DrawerKind, FilterParams, FlagshipPageMode, GearForgeBoot, GearForgeContextValue, GearForgeProduct } from '../types/gearforge';
 
-const DEFAULT_FILTERS: FilterParams = { search: '', category: '', cpu: '', ram: '', gpu: '', storage: '', maxPrice: 80000000, sort: 'menu_order', page: 1, perPage: 24 };
+const DEFAULT_FILTERS: FilterParams = { search: '', category: '', cpu: '', ram: '', gpu: '', storage: '', brand: '', termFilter: '', minPrice: 0, maxPrice: 0, inStockOnly: false, sort: 'menu_order', page: 1, perPage: 24 };
 
 const GearForgeContext = createContext<GearForgeContextValue | null>(null);
 
@@ -36,7 +37,6 @@ export function GearForgeProvider({ children }: { children: React.ReactNode }) {
   const [quickViewProduct, setQuickViewProduct] = useState<GearForgeProduct | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const filtersRef = useRef<FilterParams>(filters);
-  filtersRef.current = filters;
   const catalogAbortRef = useRef<AbortController | null>(null);
 
   const showToast = useCallback((msg: string) => {
@@ -64,6 +64,7 @@ export function GearForgeProvider({ children }: { children: React.ReactNode }) {
     const next = { ...prev, ...patch, page: patch?.page ?? (patch ? 1 : prev.page) };
     filtersRef.current = next;
     setFilters(next);
+    syncShopUrl(next);
     if (!boot.ajaxUrl) {
       const filtered = filterLocalProducts(boot.products || [], next);
       const start = (next.page - 1) * next.perPage;
@@ -82,6 +83,12 @@ export function GearForgeProvider({ children }: { children: React.ReactNode }) {
         setProducts(data.items);
         setTotalProducts(data.total);
         setTotalPages(data.totalPages);
+        if (data.page !== next.page) {
+          const corrected = { ...next, page: data.page };
+          filtersRef.current = corrected;
+          setFilters(corrected);
+          syncShopUrl(corrected);
+        }
       }
     } catch (err) {
       if ((err as DOMException)?.name === 'AbortError') return;
@@ -205,10 +212,15 @@ export function GearForgeProvider({ children }: { children: React.ReactNode }) {
   }, [fetchCatalog]);
 
   useEffect(() => {
-    const onPop = () => setPageMode(detectModeFromLocation(boot.pageMode));
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, [boot.pageMode]);
+    const loadLocation = () => {
+      const mode = detectModeFromLocation(boot.pageMode);
+      setPageMode(mode);
+      if (mode === 'shop') void fetchCatalog({ ...DEFAULT_FILTERS, ...readShopUrl() });
+    };
+    loadLocation();
+    window.addEventListener('popstate', loadLocation);
+    return () => window.removeEventListener('popstate', loadLocation);
+  }, [boot.pageMode, fetchCatalog]);
 
   const value = useMemo<GearForgeContextValue>(() => ({
     boot, pageMode, navigateToPage, products, totalProducts, totalPages, catalogLoading, filters, cart, compareIds, compareItems,

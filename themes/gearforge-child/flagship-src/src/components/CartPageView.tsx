@@ -54,10 +54,10 @@ export function CartPageView() {
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               <button type="button" className="gf-tool-btn-primary" onClick={() => navigateToPage('shop')}>
-                Khám phá Kho Sản Phẩm &rarr;
+                Xem sản phẩm &rarr;
               </button>
               <button type="button" className="gf-tool-link-btn" style={{ color: '#FFFFFF', borderBottomColor: '#D13639' }} onClick={() => navigateToPage('installment')}>
-                Tính Trả Góp 0% (.edu.vn)
+                Tính trả góp
               </button>
             </div>
           </div>
@@ -128,7 +128,7 @@ export function CartPageView() {
                 <strong>{formatVnd(cart.total)}</strong>
               </div>
               <a href={boot.routes.checkout} className="gf-tool-btn-primary" style={{ width: '100%' }}>
-                Tiến hành thanh toán &rarr;
+                Thanh toán &rarr;
               </a>
               <button
                 type="button"

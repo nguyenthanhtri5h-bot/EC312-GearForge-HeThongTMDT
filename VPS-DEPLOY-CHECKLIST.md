@@ -4,12 +4,12 @@
 > Thực hiện theo đúng 5 bước bên dưới khi đưa mã nguồn và CSDL từ Docker local (`http://localhost:8080`) lên VPS Ubuntu thật (HTTPS + Nginx + PHP 8.2 + MariaDB/MySQL).
 
 ## Bước 1 — Bảo mật Vault, Secrets & Quyền Thư Mục
-- Chuyển `gf-vault` ra khỏi webroot (ví dụ `/var/lib/gf-vault`), đặt biến môi trường `GF_VAULT_DIR=/var/lib/gf-vault` và `GF_VAULT_KEY` mới (rotate key nếu từng chạy file test trên repo):
+- Đặt `gf-vault` ngoài webroot (ví dụ `/var/lib/gf-vault`) và cấp `GF_VAULT_DIR=/var/lib/gf-vault` cùng `GF_VAULT_ENCRYPTION_KEY` cho tiến trình PHP-FPM. Khi di chuyển hệ thống đã có hồ sơ, sao lưu vault và giữ đúng giá trị khóa đang dùng để giải mã hồ sơ cũ. Với môi trường mới, cấp khóa riêng qua cấu hình bí mật của dịch vụ.
   ```bash
   sudo mv /var/www/gf-vault /var/lib/gf-vault
   sudo chown -R www-data:www-data /var/lib/gf-vault
   sudo chmod 700 /var/lib/gf-vault
-  sudo chmod 600 /var/lib/gf-vault/*.enc
+  sudo find /var/lib/gf-vault -maxdepth 1 -type f \( -name '*.enc' -o -name '*.gfenc' \) -exec chmod 600 {} +
   ```
 - Xóa các file test `tc06_*.enc` khỏi môi trường thật trước khi go-live.
 - Đặt `.env` ngoài webroot với quyền `chmod 600`.
@@ -27,7 +27,7 @@
 
   # 2. Chặn tuyệt đối vault, dotfiles, xmlrpc, wp-config
   location ^~ /gf-vault/ { deny all; return 404; }
-  location ~* \.(enc|key|pem|sql|bak|log)$ { deny all; }
+  location ~* \.(enc|gfenc|key|pem|sql|bak|log)$ { deny all; }
   location ~ /\.(?!well-known) { deny all; }
   location = /xmlrpc.php { deny all; }
 
@@ -46,7 +46,7 @@
     add_header Cache-Control "public, max-age=2592000";
   }
   ```
-- Bật **Cloudflare Cache Rule** (hoặc R2/CDN) cho đường dẫn `*/assets/flagship/vibe/videos/*.mp4` để tránh nghẽn băng thông gốc VPS khi phát video 4K Hero (~80 MB).
+- Áp dụng cache CDN cho `*/assets/flagship/vibe/videos/*.mp4`. Hero tự phát bản preview Full HD trên desktop phù hợp. Trailer gốc khoảng 81 MB được tải khi khách bấm xem.
 
 ## Bước 3 — Migrate Database & Rewrite Domain HTTPS
 - Backup DB trước khi chạy:
@@ -75,11 +75,15 @@
   pnpm --dir /var/www/html/wp-content/themes/gearforge-child/flagship-src run build
   ```
 
-## Bước 5 — Kiểm Chứng Sau Deploy (Smoke Test Bắt Buộc)
-1. Chạy full test suite Role 4 FIX-16 trên VPS:
+## Bước 5 — Kiểm chứng trên staging và VPS
+
+1. Trước khi triển khai, chạy suite Role 4 trên WordPress staging với cơ sở dữ liệu và vault thử nghiệm riêng, WooCommerce và thanh toán sandbox. Đặt `WP_ENVIRONMENT_TYPE=staging` trong cấu hình WordPress của staging.
    ```bash
    php /var/www/html/wp-content/plugins/gearforge-core/tests/verify-role4.php
    ```
-   Bắt buộc: `0 failed`.
-2. Kiểm tra `curl -I https://your-domain.vn/wp-content/themes/gearforge-child/assets/flagship/vibe/videos/gf-hero-riot-1080p.mp4` trả `200`/`206` kèm `Accept-Ranges: bytes` và `X-Content-Type-Options: nosniff`.
-3. Test trình duyệt thực tế luồng: `/shop/` -> Thêm giỏ -> `/checkout/` -> Sandbox 3DS (`OTP 123456`) -> redirect về `/tra-cuu-don-hang/?order_id=<ID>&gf_paid=1` -> xuất hiện banner thanh toán + đơn thật từ server + tải PDF T-VAN không lỗi CSP/mixed content.
+   Xác nhận `0 failed`, gồm vòng mã hóa và đọc lại tệp mẫu. Nếu di chuyển hồ sơ hiện có, kiểm tra khả năng giải mã một bản sao hồ sơ được phép dùng cho staging.
+2. Trên staging, đồng bộ CSV hai lần và xác nhận SKU mẫu giữ cùng ID sản phẩm, giá và thông số khớp CSV. Mở cửa hàng WooCommerce trong môi trường staging và đăng nhập bằng tài khoản khách thử. Kiểm tra từ `/shop/` đến thêm giỏ, `/checkout/`, thanh toán sandbox, rồi `/tra-cuu-don-hang/`. Dùng tài khoản chủ đơn để xác nhận trạng thái từ máy chủ và tải PDF T-VAN.
+3. Trên VPS, kiểm tra trang chủ, catalog và trang tra cứu hiển thị qua HTTPS. Với viewport rộng 375 px, xác nhận hero chỉ tải poster trước khi bấm xem. Trên desktop, xác nhận hero tải preview và nút xem mở trailer gốc. Kiểm tra HTTP `206` cho yêu cầu Range với bản preview.
+   ```bash
+   curl -sS -D - -o /dev/null -H 'Range: bytes=0-1023' 'https://your-domain.vn/wp-content/themes/gearforge-child/assets/flagship/vibe/videos/gf-hero-riot-preview-v2.mp4'
+   ```

@@ -1,7 +1,7 @@
 import type { CompareItem, FilterParams, GearForgeProduct, InstallmentCalcResult, OmsOrder } from '../types/gearforge';
 import { calcFallbackInstallment } from './fallbackBoot';
 
-export async function apiFetchCatalog(ajaxUrl: string, next: FilterParams, signal?: AbortSignal): Promise<{ items: GearForgeProduct[]; total: number; totalPages: number } | null> {
+export async function apiFetchCatalog(ajaxUrl: string, next: FilterParams, signal?: AbortSignal): Promise<{ items: GearForgeProduct[]; total: number; totalPages: number; page: number }> {
   const base = ajaxUrl.startsWith('http') && typeof window !== 'undefined'
     ? new URL(ajaxUrl, window.location.origin).pathname
     : ajaxUrl;
@@ -13,7 +13,11 @@ export async function apiFetchCatalog(ajaxUrl: string, next: FilterParams, signa
     ram: next.ram,
     gpu: next.gpu,
     storage: next.storage || '',
+    brand: next.brand,
+    termFilter: next.termFilter,
+    minPrice: String(next.minPrice),
     maxPrice: String(next.maxPrice),
+    inStockOnly: next.inStockOnly ? '1' : '0',
     sort: next.sort,
     page: String(next.page),
     perPage: String(next.perPage),
@@ -22,9 +26,9 @@ export async function apiFetchCatalog(ajaxUrl: string, next: FilterParams, signa
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
   if (json?.success && json.data) {
-    return { items: json.data.items || [], total: Number(json.data.total ?? 0), totalPages: Math.max(1, Number(json.data.totalPages ?? 1)) };
+    return { items: json.data.items || [], total: Number(json.data.total ?? 0), totalPages: Math.max(1, Number(json.data.totalPages ?? 1)), page: Math.max(1, Number(json.data.page ?? 1)) };
   }
-  return null;
+  throw new Error('Invalid catalog response');
 }
 
 export async function apiPostCart(ajaxUrl: string, ajaxNonce: string, body: Record<string, string | number>) {

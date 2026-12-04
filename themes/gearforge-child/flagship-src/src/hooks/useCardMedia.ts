@@ -26,8 +26,10 @@ export function useCardMedia(product: GearForgeProduct, eager = false) {
     [product.image, product.categorySlug]
   );
   const angle2Url = useMemo(() => {
-    const first = product.galleryImages?.[0]?.trim();
-    return first && first !== primaryUrl ? first : '';
+    const gals = (product.galleryImages || []).map((u) => u.trim()).filter((u) => u && u !== primaryUrl);
+    if (gals.length === 0) return '';
+    const clean = gals.find((u) => !/(text_ng_n|text_d_i|-ads)/i.test(u));
+    return clean || gals[0];
   }, [product.galleryImages, primaryUrl]);
 
   const hasSecondAngle = Boolean(angle2Url);
@@ -35,6 +37,7 @@ export function useCardMedia(product: GearForgeProduct, eager = false) {
   const [fallbackStep, setFallbackStep] = useState(0);
   const [primaryLoaded, setPrimaryLoaded] = useState(false);
   const [angle2Ready, setAngle2Ready] = useState(false);
+  const [angle2Failed, setAngle2Failed] = useState(false);
   const [isHovered, setHovered] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const primaryImgRef = useRef<HTMLImageElement | null>(null);
@@ -48,6 +51,7 @@ export function useCardMedia(product: GearForgeProduct, eager = false) {
       setFallbackStep(0);
       setPrimaryLoaded(false);
       setAngle2Ready(false);
+      setAngle2Failed(false);
     } else if (imgEl && imgEl.complete) {
       if (imgEl.naturalWidth > 10) {
         setPrimaryLoaded(true);
@@ -60,6 +64,7 @@ export function useCardMedia(product: GearForgeProduct, eager = false) {
 
   useEffect(() => {
     if (!angle2Url) return;
+    setAngle2Failed(false);
     let cancelled = false;
     const preload = () => {
       const pre = new Image();
@@ -127,10 +132,25 @@ export function useCardMedia(product: GearForgeProduct, eager = false) {
     }
   };
 
+  const onAngle2Load = (e: SyntheticEvent<HTMLImageElement>) => {
+    if (e.currentTarget.naturalWidth > 10) {
+      setAngle2Ready(true);
+    } else {
+      setAngle2Failed(true);
+    }
+  };
+
+  const onAngle2Error = () => {
+    setAngle2Failed(true);
+  };
+
+  const showAngle2 = isHovered && hasSecondAngle && angle2Ready && !angle2Failed;
+
   return {
     wrapRef,
     primaryImgRef,
     hasSecondAngle,
+    showAngle2,
     imgSrc,
     angle2Url,
     primaryLoaded,
@@ -139,6 +159,8 @@ export function useCardMedia(product: GearForgeProduct, eager = false) {
     setHovered,
     onPrimaryLoad,
     onPrimaryError,
+    onAngle2Load,
+    onAngle2Error,
     imgProps: {
       draggable: false as const,
       referrerPolicy: 'no-referrer' as const,

@@ -1,4 +1,5 @@
 import type { FilterParams } from '../../types/gearforge';
+import { FACET_GROUPS, PRICE_OPTIONS } from './ShopFilterSidebar';
 
 const CATEGORY_TABS = [
   { key: '', label: 'Tất cả', aliases: [''] },
@@ -9,22 +10,16 @@ const CATEGORY_TABS = [
   { key: 'gear', label: 'Gear & Phụ kiện', aliases: ['gear', 'phu-kien', 'accessories'] },
 ];
 
-interface BrandChip {
-  id: string;
-  label: string;
-  search?: string;
-  gpu?: string;
-  category?: string;
-}
-
-const BRAND_NEED_CHIPS: BrandChip[] = [
-  { id: 'all', label: 'Tất cả' },
-  { id: 'asus', label: 'ASUS', search: 'ASUS' },
-  { id: 'lenovo', label: 'LENOVO', search: 'Lenovo' },
-  { id: 'msi', label: 'MSI', search: 'MSI' },
-  { id: 'acer', label: 'ACER', search: 'Acer' },
-  { id: 'hp', label: 'HP', search: 'HP' },
-  { id: 'macbook', label: 'MacBook', search: 'MacBook' },
+const BRANDS = [
+  { id: '', label: 'Tất cả hãng' },
+  { id: 'asus', label: 'ASUS' },
+  { id: 'lenovo', label: 'Lenovo' },
+  { id: 'msi', label: 'MSI' },
+  { id: 'acer', label: 'Acer' },
+  { id: 'hp', label: 'HP' },
+  { id: 'apple', label: 'Apple' },
+  { id: 'dell', label: 'Dell' },
+  { id: 'gigabyte', label: 'Gigabyte' },
 ];
 
 interface Props {
@@ -44,39 +39,21 @@ export function CatalogFilterBar({
   onSearchChange,
   onUpdate,
 }: Props) {
-  const isChipActive = (chip: BrandChip): boolean => {
-    if (chip.id === 'all') {
-      return !filters.search && !filters.gpu && filters.category !== 'linh-kien';
-    }
-    if (chip.search) return filters.search.trim().toLowerCase() === chip.search.toLowerCase();
-    if (chip.gpu) return filters.gpu === chip.gpu;
-    if (chip.category) return filters.category === chip.category;
-    return false;
-  };
-
-  const handleChipClick = (chip: BrandChip) => {
-    if (chip.id === 'all') {
-      onSearchChange('');
-      onUpdate({ search: '', category: '', gpu: '', page: 1 });
-      return;
-    }
-    if (chip.search) {
-      const nextSearch = isChipActive(chip) ? '' : chip.search;
-      onSearchChange(nextSearch);
-      onUpdate({ search: nextSearch, page: 1 });
-      return;
-    }
-    if (chip.gpu) {
-      const nextGpu = isChipActive(chip) ? '' : chip.gpu;
-      onUpdate({ gpu: nextGpu, page: 1 });
-      return;
-    }
-    if (chip.category) {
-      const nextCat = isChipActive(chip) ? '' : chip.category;
-      onSearchChange('');
-      onUpdate({ category: nextCat, search: '', page: 1 });
-    }
-  };
+  const activeSpecs: { label: string; clear: Partial<FilterParams> }[] = FACET_GROUPS.flatMap(({ key, title, options }) => {
+    const value = filters[key];
+    if (!value) return [];
+    const label = options.find((option) => option.value === value)?.label ?? value;
+    return [{ label: title + ' · ' + label, clear: { [key]: '' } }];
+  });
+  if (filters.termFilter) activeSpecs.push({ label: 'Thuộc tính từ liên kết', clear: { termFilter: '' } });
+  const activeBrand = BRANDS.find((brand) => brand.id === filters.brand);
+  const activePrice = PRICE_OPTIONS.find((option) => option.minPrice === filters.minPrice && option.maxPrice === filters.maxPrice);
+  if (filters.minPrice || filters.maxPrice) {
+    const format = (price: number) => price.toLocaleString('vi-VN') + ' đ';
+    const budget = [filters.minPrice ? 'Từ ' + format(filters.minPrice) : '', filters.maxPrice ? 'Đến ' + format(filters.maxPrice) : ''].filter(Boolean).join(' · ');
+    activeSpecs.unshift({ label: activePrice?.label ?? budget, clear: { minPrice: 0, maxPrice: 0 } });
+  }
+  if (filters.inStockOnly) activeSpecs.push({ label: 'Còn hàng', clear: { inStockOnly: false } });
 
   return (
     <div className="gf-cat-bar" role="search" aria-label="Tìm kiếm và thẻ thương hiệu">
@@ -103,22 +80,40 @@ export function CatalogFilterBar({
         </div>
       )}
 
-      <div className="gf-brand-chip-row" aria-label="Thương hiệu và nhu cầu nổi bật">
-        {BRAND_NEED_CHIPS.map((chip) => {
-          const active = isChipActive(chip);
+      <div className="gf-brand-chip-row" role="group" aria-label="Thương hiệu">
+        {BRANDS.map((chip) => {
+          const active = filters.brand === chip.id;
           return (
             <button
               key={chip.id}
               type="button"
               aria-pressed={active}
               className={`gf-mini-pill ${active ? 'is-active' : ''}`}
-              onClick={() => handleChipClick(chip)}
+              onClick={() => onUpdate({ brand: active ? '' : chip.id })}
             >
               {chip.label}
             </button>
           );
         })}
       </div>
+
+      {(activeSpecs.length > 0 || filters.brand) && (
+        <div className={'gf-brand-chip-row' + (!activeSpecs.length && activeBrand ? ' gf-brand-mobile-active' : '')}
+          role="group" aria-label="Bộ lọc đang áp dụng">
+          {filters.brand && (
+            <button type="button" className={'gf-mini-pill is-active' + (activeBrand ? ' gf-brand-mobile-active' : '')}
+              aria-label={'Bỏ lọc hãng ' + (activeBrand?.label ?? filters.brand)}
+              onClick={() => onUpdate({ brand: '' })}>
+              {activeBrand?.label ?? filters.brand.replace(/-/g, ' ')} <span aria-hidden="true">×</span>
+            </button>
+          )}
+          {activeSpecs.map(({ label, clear }) => (
+            <button key={label} type="button" className="gf-mini-pill is-active" aria-label={'Bỏ lọc ' + label} onClick={() => onUpdate(clear)}>
+              {label} <span aria-hidden="true">×</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="gf-search-count-row">
         <div className="gf-search-field-wrap">
