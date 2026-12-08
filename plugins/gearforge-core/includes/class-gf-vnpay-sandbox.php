@@ -508,6 +508,19 @@ class GF_Gateway_VNPay_WC extends WC_Payment_Gateway {
         }
     }
 
+    public function validate_fields(): bool {
+        if (!GF_VNPay_Sandbox::is_configured()) {
+            if (function_exists('wc_add_notice')) {
+                wc_add_notice(
+                    'VNPay Sandbox Portal chưa được cấu hình vnp_TmnCode / vnp_HashSecret trong WP Admin -> Trả góp SV -> Cấu hình VNPay. Vui lòng chọn cổng Sandbox 3DS nội bộ.',
+                    'error'
+                );
+            }
+            return false;
+        }
+        return true;
+    }
+
     public function process_payment($order_id): array {
         $order = wc_get_order($order_id);
         if (!$order) {

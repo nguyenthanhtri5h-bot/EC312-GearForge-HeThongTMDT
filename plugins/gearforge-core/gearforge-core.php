@@ -77,6 +77,13 @@ function gf_core_rate_limit_rest_response(WP_Error $error): WP_REST_Response {
 
 register_activation_hook(__FILE__, ['GF_Activator', 'activate']);
 
+add_action('before_woocommerce_init', static function (): void {
+    if (class_exists(\Automattic\WooCommerce\Utilities\FeaturesUtil::class)) {
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('custom_order_tables', __FILE__, true);
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('cart_checkout_blocks', __FILE__, true);
+    }
+});
+
 /**
  * Bootstrap optional GearForge modules as they are implemented across sprints.
  */
@@ -87,6 +94,7 @@ add_action('plugins_loaded', static function (): void {
         'includes/class-gf-installment-review.php',
         'includes/class-gf-vnpay-sandbox.php',
         'includes/class-gf-payment-sandbox.php',
+        'includes/class-gf-blocks-payments.php',
         'includes/class-gf-serial-manager.php',
         'includes/class-gf-invoice-pdf.php',
         'includes/class-gf-rma-manager.php',

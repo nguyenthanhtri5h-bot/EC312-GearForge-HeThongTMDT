@@ -597,6 +597,40 @@ try {
             && $reloaded_vnp->get_meta('_gf_transaction_ref') === '14550001',
             'FIX-19: VNPay IPN finalizes order with RspCode 00 and returns RspCode 02 on duplicate callback'
         );
+
+        // FIX-20: WooCommerce Blocks Checkout payment integration & gateway validation
+        $blocks_js = GF_CORE_PATH . 'assets/js/gf-blocks-checkout.js';
+        gf_assert(
+            class_exists('GF_Blocks_Payments')
+            && class_exists('GF_Blocks_Gateway_Integration')
+            && file_exists($blocks_js),
+            'FIX-20: WooCommerce Blocks payment integration class and JS asset exist'
+        );
+
+        $vnp_block = new GF_Blocks_Gateway_Integration('gearforge_vnpay_sandbox');
+        $vnp_block->initialize();
+        $vnp_data = $vnp_block->get_payment_method_data();
+        gf_assert(
+            $vnp_block->is_active()
+            && in_array('gf-blocks-checkout', $vnp_block->get_payment_method_script_handles(), true)
+            && !empty($vnp_data['title']),
+            'FIX-20: gearforge_vnpay_sandbox Blocks integration is active and exposes script + metadata'
+        );
+
+        delete_option('gf_vnpay_tmn_code');
+        delete_option('gf_vnpay_hash_secret');
+        $vnp_gw = new GF_Gateway_VNPay_WC();
+        $unconfigured_ok = $vnp_gw->validate_fields();
+        if (function_exists('wc_clear_notices')) {
+            wc_clear_notices();
+        }
+        update_option('gf_vnpay_tmn_code', $test_tmn);
+        update_option('gf_vnpay_hash_secret', $test_sec);
+        $configured_ok = $vnp_gw->validate_fields();
+        gf_assert(
+            $unconfigured_ok === false && $configured_ok === true,
+            'FIX-20: GF_Gateway_VNPay_WC::validate_fields() blocks unconfigured portal cleanly and passes when configured'
+        );
     } finally {
         $prev_vnp_en === null ? delete_option('gf_vnpay_enabled') : update_option('gf_vnpay_enabled', $prev_vnp_en);
         $prev_vnp_tmn === null ? delete_option('gf_vnpay_tmn_code') : update_option('gf_vnpay_tmn_code', $prev_vnp_tmn);
