@@ -28,152 +28,33 @@
 
 ### 3.7.2. Biểu đồ Hoạt động Liên thông (`Activity / BPMN – UC-10..UC-12`)
 
-*(File nguồn: `2. Quy ước và Sơ đồ UML/role4_diagrams/UC10_12_Installment_Activity_Role4.mmd`)*
+*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/UC10_12_Installment_Activity_Role4.drawio`)*
 
-```mermaid
-flowchart TD
-    Start(["Sinh viên chọn sản phẩm & Gói góp 3/6/12 tháng"]) --> Calc["Gọi REST installment-calc tính trả trước & góp/tháng"]
-    Calc --> Submit["Điền MSSV, .edu.vn, SĐT, Upload CCCD/Thẻ SV + Consent NĐ 13/2023"]
-    Submit --> Guard{"Rate Limit (429) /<br/>Blacklist (403)?"}
-    Guard -- "Vi phạm" --> Blocked["Từ chối HTTP 429 / 403"] --> EndNode(["Kết thúc"])
-    Guard -- "Hợp lệ" --> Encrypt["Mã hóa Vault v2 (AES-256-CBC + HMAC) -> SUBMITTED & gf-installment"]
-    Encrypt --> L1{"Duyệt Lớp 1<br/>(CCCD & Thẻ SV)?"}
-    L1 -- "Từ chối / Giả mạo" --> Reject["Cập nhật REJECTED / BLACKLISTED & Hủy đơn"] --> EndNode
-    L1 -- "Đạt (L1_DOCS_VERIFIED)" --> L2{"Duyệt Lớp 2<br/>(SĐT & .edu.vn)?"}
-    L2 -- "Không đạt" --> Reject
-    L2 -- "Đạt (APPROVED_WAITING_DOWNPAYMENT)" --> Pay3DS["POST /payment-sandbox/session -> 3DS OTP 123456 (khóa 5 lần sai)"]
-    Pay3DS --> Paid["IPN HMAC / QueryDR -> ACTIVE_INSTALLMENT & PROCESSING"]
-    Paid --> CheckCat{"Cần S/N?<br/>(Laptop/PC vs Gear)"}
-    CheckCat -- "Gear / Linh kiện (Miễn S/N)" --> Ship
-    CheckCat -- "Laptop / PC (Bắt buộc)" --> CheckSN{"Đủ S/N trước<br/>SHIPPING / DELIVERED?"}
-    CheckSN -- "Chưa đủ S/N" --> BlockSN["Hook chặn chuyển trạng thái & hoàn nguyên"] --> AssignSN["Nhập S/N duy nhất vào wp_gf_order_serials (SERIAL_ASSIGNED)"] --> CheckSN
-    CheckSN -- "Đã đủ S/N" --> Ship["Chuyển SHIPPING -> DELIVERED -> PDF T-VAN (MST 0318202607, VAT 8%-10%)"] --> EndNode
-```
+![Biểu đồ Hoạt động Liên thông UC-10..UC-12](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/UC10_12_Installment_Activity_Role4.png)
 
 ---
 
 ### 3.7.3. Biểu đồ Tuần tự (`Sequence Diagram – UC-10 & UC-11`)
 
-*(File nguồn: `2. Quy ước và Sơ đồ UML/role4_diagrams/UC10_11_Installment_Sequence_Role4.mmd`)*
+*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/UC10_11_Installment_Sequence_Role4.drawio`)*
 
-```mermaid
-sequenceDiagram
-    actor SV as StudentCustomer
-    participant UI as Storefront & Consent UI
-    participant Plugin as GF_Installment_Review
-    participant Vault as GF_Vault_Crypto (v2 AES-256)
-    participant DB as MySQL (wp_gf_installment_applications)
-    actor Rev as InstallmentReviewer
-    participant GW as GF_Payment_Sandbox (3DS + QueryDR)
-
-    SV->>UI: Chọn máy, kỳ hạn (3/6/12 tháng) & tick Consent NĐ 13/2023
-    SV->>UI: Upload ảnh CCCD + Thẻ SV, nhập SĐT & .edu.vn
-    UI->>Plugin: POST /wp-json/gearforge/v1/installment-apply
-    Plugin->>DB: Rate Limit + GET_LOCK + Check chủ đơn & Blacklist (IP/PHONE/USER/CCCD)
-    alt Vi phạm Rate Limit hoặc Blacklist
-        Plugin-->>UI: Trả lỗi HTTP 429 / 403 Từ chối tiếp nhận
-    else Hợp lệ
-        Plugin->>Vault: Mã hóa Vault v2 (tách subkey Enc/MAC) ngoài webroot
-        Plugin->>DB: Tạo hồ sơ SUBMITTED & chuyển đơn sang wc-gf-installment
-        Note over Plugin,Vault: Nếu lỗi DB tự động delete_stored_file() tránh file mồ côi
-        Plugin-->>UI: Trả 201 Created (mã hồ sơ chờ duyệt 2 lớp)
-
-        Rev->>DB: Duyệt Lớp 1 - Giải mã kiểm tra CCCD & Thẻ SV
-        alt Hồ sơ không hợp lệ / giả mạo
-            Rev->>DB: Cập nhật REJECTED hoặc BLACKLISTED & hủy đơn
-        else Lớp 1 đạt (L1_DOCS_VERIFIED)
-            Rev->>DB: Duyệt Lớp 2 (SĐT & .edu.vn) -> APPROVED_WAITING_DOWNPAYMENT
-            UI->>GW: POST /wp-json/gearforge/v1/payment-sandbox/session
-            GW->>DB: Kiểm tra is_order_already_paid() chống Double Charge
-            GW-->>SV: Trả signed 3DS checkout_url (TTL 15 phút)
-            SV->>GW: Nhập OTP 123456 (khóa 15 phút nếu sai 5 lần)
-            GW->>DB: Verify HMAC IPN (hoặc GET /payment-sandbox/query/{id} QueryDR)
-            GW->>DB: ACTIVE_INSTALLMENT & payment_complete() -> PROCESSING
-            GW-->>UI: Redirect /tra-cuu-don-hang/?order_id=...&gf_paid=1
-        end
-    end
-```
+![Biểu đồ Tuần tự UC-10 & UC-11](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/UC10_11_Installment_Sequence_Role4.png)
 
 ---
 
 ### 3.7.4. Biểu đồ Tuần tự Gắn Serial Number & Xuất Hóa đơn PDF T-VAN (`Sequence Diagram – UC-12`)
 
-*(File nguồn: `2. Quy ước và Sơ đồ UML/role4_diagrams/UC12_Serial_Invoice_Sequence_Role4.mmd`)*
+*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/UC12_Serial_Invoice_Sequence_Role4.drawio`)*
 
-```mermaid
-sequenceDiagram
-    actor Admin as StoreAdmin
-    participant UI as WP Admin Order & MetaBox
-    participant Hook as GF_Serial_Manager
-    participant DB as MySQL (wp_gf_order_serials)
-    participant PDF as GF_Invoice_PDF
-    actor SV as StudentCustomer
-
-    Admin->>UI: Chuyển trạng thái đơn sang SHIPPING / DELIVERED / COMPLETED
-    UI->>Hook: Trigger woocommerce_order_status_changed
-    Hook->>Hook: Kiểm tra requires_serial_number() từng item
-    alt Sản phẩm là Gear / Linh kiện miễn S/N (cpu, ram, vga, ban-phim, chuot...)
-        Hook-->>UI: Bỏ qua yêu cầu S/N & cho phép chuyển trạng thái
-    else Sản phẩm Laptop / PC bắt buộc S/N
-        Hook->>DB: Kiểm tra COUNT(serial_number) theo (order_id, order_item_id)
-        alt Chưa gắn đủ Serial Number
-            DB-->>Hook: Trả về thiếu S/N
-            Hook->>UI: Hoàn nguyên trạng thái cũ & hiện cảnh báo đỏ (TC-15)
-        else Admin gắn S/N mới hoặc đã đủ S/N
-            Admin->>UI: Nhập mã S/N (regex ^[A-Z0-9][A-Z0-9._-]{3,63}$)
-            UI->>Hook: POST admin-post.php?action=gf_assign_serial (Nonce + RBAC)
-            Hook->>DB: INSERT wp_gf_order_serials (UNIQUE uk_gf_serial_number)
-            DB-->>Hook: Lưu thành công -> cập nhật SERIAL_ASSIGNED
-            Admin->>UI: Chuyển SHIPPING -> DELIVERED (gf-delivered) -> COMPLETED
-            Hook-->>UI: Cho phép xuất kho thành công
-        end
-    end
-
-    SV->>PDF: Tải Hóa đơn PDF (Nonce + Anti-IDOR + Rate Limit)
-    PDF->>DB: Lấy Order, Serial Number, MST 0318202607 & gf_vat_rate (8% / 10%)
-    PDF-->>SV: Xuất %PDF-1.4 chuẩn T-VAN (đa trang >42 dòng, CSP sandbox)
-```
+![Biểu đồ Tuần tự Gắn Serial Number & Xuất Hóa đơn PDF T-VAN UC-12](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/UC12_Serial_Invoice_Sequence_Role4.png)
 
 ---
 
 ### 3.7.5. Biểu đồ Tuần tự Đổi trả / Bảo hành (`Sequence Diagram – RMA`)
 
-*(File nguồn: `2. Quy ước và Sơ đồ UML/role4_diagrams/RMA_Sequence_Role4.mmd`)*
+*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/RMA_Sequence_Role4.drawio`)*
 
-```mermaid
-sequenceDiagram
-    actor SV as StudentCustomer
-    participant UI as Storefront / Client
-    participant RMA as GF_RMA_Manager (REST API)
-    participant DB as MySQL (wp_gf_rma_requests / order_serials)
-    actor Admin as StoreAdmin / Reviewer
-    participant WC as WooCommerce (HPOS Order)
-
-    SV->>UI: Gửi yêu cầu Đổi trả / Bảo hành (order_id, type, S/N, reason)
-    UI->>RMA: POST /wp-json/gearforge/v1/rma-request
-    RMA->>WC: Kiểm tra chủ đơn (anti-IDOR) & trạng thái (gf-shipping / gf-delivered / completed)
-    RMA->>DB: Bắt buộc S/N (nếu đơn có S/N) & check hạn 15 ngày từ date_completed
-    alt Không hợp lệ hoặc trùng RMA đang mở
-        RMA-->>UI: Trả lỗi 400 / 403 / 409 / 429
-    else Hợp lệ
-        RMA->>DB: Tạo bản ghi wp_gf_rma_requests (status = REQUESTED)
-        RMA->>WC: Ghi Order Note tiếp nhận RMA
-        RMA-->>UI: Trả 201 Created (rma_id, REQUESTED)
-    end
-
-    Admin->>DB: Duyệt tiếp nhận (REQUESTED -> APPROVED)
-    Admin->>DB: GET_LOCK("gf_rma_order_{id}") + START TRANSACTION (APPROVED -> COMPLETED)
-    alt Loại yêu cầu là RETURN
-        DB->>DB: Thu hồi S/N khỏi wp_gf_order_serials
-        opt Đã thu hồi hết toàn bộ S/N của đơn
-            DB->>DB: Đóng hồ sơ trả góp (CLOSED) nếu có
-            DB->>WC: Chuyển trạng thái đơn sang refunded
-        end
-    else EXCHANGE / WARRANTY
-        DB->>WC: Ghi Order Note hoàn tất đổi máy / bảo hành
-    end
-    DB-->>Admin: COMMIT Transaction + RELEASE_LOCK & thông báo thành công
-```
+![Biểu đồ Tuần tự Đổi trả / Bảo hành RMA](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/RMA_Sequence_Role4.png)
 
 ---
 
@@ -190,128 +71,9 @@ Hệ thống áp dụng kiến trúc **mở rộng không xâm lấn (Non-intrus
 - `wp_users` (`1`) — (`0..N`) `wp_gf_fraud_blacklist`: Ghi nhận quản trị viên (`StoreAdmin` / `InstallmentReviewer`) đã tạo quy tắc chặn gian lận.
 - `wp_wc_orders` (`1`) — (`0..N`) `wp_gf_rma_requests` và `wp_users` (`1`) — (`0..N`) `wp_gf_rma_requests`: Lưu yêu cầu đổi trả / bảo hành (RMA) gắn với đơn hàng và `serial_number` thiết bị.
 
-*(File nguồn: `2. Quy ước và Sơ đồ UML/role4_diagrams/ERD_GearForge_Role4.mmd`)*
+*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/ERD_GearForge_Role4.drawio`)*
 
-```mermaid
-erDiagram
-    wp_users ||--o{ wp_wc_orders : places
-    wp_users ||--o{ wp_gf_installment_applications : submits
-    wp_users ||--o{ wp_gf_fraud_blacklist : creates_rule
-    wp_posts ||--o{ wp_wc_order_items : ordered_in
-    wp_posts ||--o{ wp_gf_order_serials : identified_by
-    wp_wc_orders ||--|{ wp_wc_order_items : contains
-    wp_wc_orders ||--o| wp_gf_installment_applications : finances
-    wp_wc_orders ||--o{ wp_gf_order_serials : tracks
-    wp_wc_orders ||--o{ wp_gf_rma_requests : requests_rma
-    wp_users ||--o{ wp_gf_rma_requests : submits_rma
-    wp_wc_order_items ||--o{ wp_gf_order_serials : assigns
-    wp_gf_installment_plans ||--o{ wp_gf_installment_applications : defines_terms
-
-    wp_users {
-        bigint ID PK
-        varchar user_login
-        varchar user_email
-        varchar student_edu_email "via wp_usermeta"
-        tinyint is_edu_verified "via wp_usermeta"
-        varchar role_code "via wp_usermeta"
-    }
-
-    wp_posts {
-        bigint ID PK
-        varchar post_title
-        varchar post_type
-        varchar sku
-        decimal price
-    }
-
-    wp_wc_orders {
-        bigint id PK
-        bigint customer_id FK
-        decimal total_amount
-        varchar payment_method
-        varchar status
-        datetime date_created_gmt
-    }
-
-    wp_wc_order_items {
-        bigint order_item_id PK
-        bigint order_id FK
-        bigint product_id FK
-        int quantity
-        decimal subtotal
-    }
-
-    wp_gf_installment_plans {
-        bigint plan_id PK
-        varchar plan_name
-        tinyint duration_months
-        decimal min_downpayment_pct
-        decimal monthly_interest_pct
-        decimal admin_fee
-        tinyint is_active
-        datetime created_at
-    }
-
-    wp_gf_installment_applications {
-        bigint app_id PK
-        bigint order_id FK
-        bigint user_id FK
-        bigint plan_id FK
-        bigint reviewer_id FK
-        varchar student_code
-        varchar student_edu_email
-        char cccd_hash
-        varchar cccd_encrypted_path
-        varchar student_card_encrypted_path
-        decimal downpayment_amount
-        decimal monthly_amount
-        tinyint consent_nd13_accepted
-        datetime consent_accepted_at
-        varchar status
-        datetime l1_verified_at
-        datetime l2_verified_at
-        text reject_reason
-        datetime created_at
-        datetime updated_at
-    }
-
-    wp_gf_order_serials {
-        bigint serial_id PK
-        bigint order_id FK
-        bigint order_item_id FK
-        bigint product_id FK
-        varchar serial_number UK
-        smallint warranty_months
-        date warranty_end_date
-        bigint assigned_by FK
-        datetime assigned_at
-    }
-
-    wp_gf_fraud_blacklist {
-        bigint blacklist_id PK
-        enum target_type
-        varchar target_value
-        text reason
-        bigint created_by FK
-        datetime blocked_until
-        datetime created_at
-    }
-
-    wp_gf_rma_requests {
-        bigint rma_id PK
-        bigint order_id FK
-        bigint user_id FK
-        varchar serial_number
-        enum request_type
-        text reason
-        varchar status
-        text admin_note
-        bigint reviewed_by FK
-        datetime reviewed_at
-        datetime created_at
-        datetime updated_at
-    }
-```
+![Mô hình Thực thể Kết hợp ERD GearForge Role 4](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/ERD_GearForge_Role4.png)
 
 ---
 
@@ -513,108 +275,9 @@ CREATE TABLE IF NOT EXISTS wp_gf_rma_requests (
 
 ### 5.1.1. Biểu đồ Lớp Chi tiết Phân hệ Backend (`gearforge-core` – Phần Role 4)
 
-*(File nguồn: `2. Quy ước và Sơ đồ UML/role4_diagrams/ClassDiagram_Backend_Role4.mmd`)*
+*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/ClassDiagram_Backend_Role4.drawio`)*
 
-```mermaid
-classDiagram
-    class GF_Core {
-        +activate() void
-        +declare_hpos_compatibility() void
-        +bootstrap() void
-        +gf_core_check_rate_limit(string scope, int limit, int window_sec) bool
-    }
-
-    class GF_Activator {
-        +activate() void
-        +ensure_rma_table() void
-        -create_tables() void
-        -seed_installment_plans() void
-        -ensure_vault_directory() void
-    }
-
-    class GF_Installment_Calc {
-        +calculate(float price, float down_pct, int months) array
-        +get_plan_by_months(int months) array
-        +handle_calc_request(WP_REST_Request req) WP_REST_Response
-    }
-
-    class GF_Vault_Crypto {
-        +encrypt_and_store_upload(array file) string
-        +encrypt_bytes(string plaintext, string mime) string
-        +decrypt_file(string filename) array
-        +delete_stored_file(string filename) void
-        -derive_subkey(string master_key, string purpose) string
-    }
-
-    class GF_Installment_Review {
-        +handle_apply_rest(WP_REST_Request req) WP_REST_Response
-        +submit_application(array data, array cccd, array card) int
-        +review_layer_1(int app_id, int reviewer_id) bool
-        +review_layer_2(int app_id, int reviewer_id) bool
-        +reject_application(int app_id, int reviewer_id, string reason, bool blacklist) bool
-        +hash_cccd(string cccd_number) string
-        -normalize_phone(string phone) string
-        -atomic_transition(int app_id, string expected, string next) bool
-    }
-
-    class GF_Payment_Sandbox {
-        +handle_create_session_rest(WP_REST_Request req) WP_REST_Response
-        +create_sandbox_payment_session(int order_id, string provider, string mode) string
-        +handle_ipn_callback(WP_REST_Request req) WP_REST_Response
-        +handle_query_dr(WP_REST_Request req) WP_REST_Response
-        +handle_oms_status_request(WP_REST_Request req) WP_REST_Response
-        +finalize_verified_payment(int order_id, int amount, string provider, string mode, string txn_ref) bool
-        +verify_hmac_signature(string context, int order_id, int amount, string provider, string mode, int exp, string sig) bool
-        +is_order_already_paid(int order_id) bool
-    }
-
-    class GF_Serial_Manager {
-        +assign_serial(int order_id, int item_id, int product_id, string serial, int by) int
-        +enforce_serial_before_shipping(int order_id, string old, string next, WC_Order order) void
-        +has_all_required_serials(WC_Order order) bool
-        +get_order_serials(int order_id) array
-        -requires_serial_number(int product_id) bool
-    }
-
-    class GF_Invoice_PDF {
-        +generate_tvan_invoice_pdf(int order_id) string
-        +handle_download_request() void
-        +inject_serial_into_wpo_pdf(string type, array item, WC_Order order) void
-        -get_vat_rate() float
-    }
-
-    class GF_Admin_Pages {
-        +render_installments_page() void
-        +render_rma_page() void
-        +handle_review_action() void
-        +handle_rma_action() void
-        +handle_view_vault_doc() void
-    }
-
-    class GF_RMA_Manager {
-        +handle_submit_rest(WP_REST_Request req) WP_REST_Response
-        +handle_status_rest(WP_REST_Request req) WP_REST_Response
-        +submit_request(int order_id, int user_id, string type, string reason, string sn) int
-        +approve_request(int rma_id, int reviewer_id, string note) bool
-        +reject_request(int rma_id, int reviewer_id, string note) bool
-        +complete_request(int rma_id, int reviewer_id, string note) bool
-    }
-
-    GF_Core --> GF_Activator : kích hoạt & tạo 5 bảng
-    GF_Core ..> GF_Installment_Review : nạp & rate-limit
-    GF_Core ..> GF_Payment_Sandbox : nạp & rate-limit
-    GF_Core ..> GF_RMA_Manager : nạp & rate-limit
-    GF_Installment_Review --> GF_Vault_Crypto : mã hóa/xóa ảnh CCCD & Thẻ SV
-    GF_Installment_Review ..> GF_Installment_Calc : sử dụng kết quả tính góp
-    GF_Payment_Sandbox --> GF_Installment_Review : chuyển ACTIVE_INSTALLMENT
-    GF_Invoice_PDF --> GF_Serial_Manager : truy vấn danh sách S/N
-    GF_Invoice_PDF ..> GF_Installment_Review : đọc trạng thái trả góp
-    GF_Admin_Pages --> GF_Installment_Review : gọi duyệt 2 lớp / từ chối
-    GF_Admin_Pages --> GF_RMA_Manager : duyệt / hoàn tất / từ chối RMA
-    GF_Admin_Pages --> GF_Vault_Crypto : giải mã stream ảnh
-    GF_RMA_Manager ..> GF_Serial_Manager : đối chiếu & thu hồi S/N
-    GF_RMA_Manager ..> GF_Installment_Review : đóng hồ sơ trả góp khi trả toàn phần
-```
+![Biểu đồ Lớp Chi tiết Phân hệ Backend gearforge-core Role 4](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/ClassDiagram_Backend_Role4.png)
 
 ### 5.2.3. Công cụ tính Trả góp Động, Mã hóa AES-256, Duyệt 2 lớp & Sandbox 3D-Secure
 1. **Nguồn tham chiếu thiết kế thực tế:**
