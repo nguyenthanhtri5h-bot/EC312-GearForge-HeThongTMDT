@@ -4,7 +4,7 @@
 > **Vai trò Scrum:** Role 4 – Developer 2 (Backend, Database & Payment/Installment Engineer)  
 > **Nhánh Git độc quyền:** `role4-backend-payment` *(Issue `#4`)*  
 > **Phạm vi đóng góp vào Báo cáo Master (`0. Khung báo cáo đồ án EC312 GearForge (Chuan Thay Tin).docx`):**
-> - **Mục 3.1.4:** Biểu đồ Hoạt động Liên thông (`Activity / BPMN – UC-10..UC-12`)
+> - **Mục 3.1.5:** Biểu đồ Hoạt động Liên thông (`Activity / BPMN – UC-10..UC-12`)
 > - **Mục 3.3.4:** Đặc tả Chi tiết Custom Use Case `UC-10 ★` *(Chuẩn 8 mục, đã tách riêng `Business Rules`)*
 > - **Mục 3.4.2:** Biểu đồ Lớp Chi tiết Phân hệ Backend (`gearforge-core` – Phần Role 4)
 > - **Mục 3.5.4:** Biểu đồ Tuần tự liên thông `UC-10/11`, `UC-12` & `RMA`
@@ -14,7 +14,7 @@
 
 ---
 
-## MỤC 3.1.4: BIỂU ĐỒ HOẠT ĐỘNG LIÊN THÔNG (`Activity / BPMN – UC-10..UC-12`)
+## MỤC 3.1.5: BIỂU ĐỒ HOẠT ĐỘNG LIÊN THÔNG (`Activity / BPMN – UC-10..UC-12`)
 
 *(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/UC10_12_Installment_Activity_Role4.drawio`)*
 
