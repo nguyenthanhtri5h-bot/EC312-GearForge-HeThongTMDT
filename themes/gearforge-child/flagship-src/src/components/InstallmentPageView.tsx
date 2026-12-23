@@ -11,8 +11,8 @@ import './drawers/drawers-extra.css';
 const DOWN_OPTIONS = [20, 30, 50] as const;
 const TERM_OPTIONS = [
   { months: 3, label: '3 tháng (0% lãi)' },
-  { months: 6, label: '6 tháng (1.2%/th)' },
-  { months: 12, label: '12 tháng (1.5%/th)' },
+  { months: 6, label: '6 tháng (1,2%/tháng)' },
+  { months: 12, label: '12 tháng (1,5%/tháng)' },
 ] as const;
 
 export function InstallmentPageView() {
@@ -70,10 +70,10 @@ export function InstallmentPageView() {
   return (
     <main className="tc gf-tool-page" id="tc-installment">
       <RiotSubpageHero
-        crumbLabel="Trang chủ / Trả góp 0% Sinh viên"
-        kicker="ĐẶC QUYỀN ĐHQG-HCM · DUYỆT ONLINE QUA .EDU.VN"
-        title="Trả Góp 0% Sinh Viên ĐHQG-HCM"
-        sub="Ước tính khoản góp minh bạch theo từng máy, không giữ giấy tờ gốc, xét duyệt hồ sơ điện tử qua email sinh viên."
+        crumbLabel="Trang chủ / Trả góp"
+        kicker="DÀNH CHO SINH VIÊN CÓ EMAIL .EDU.VN"
+        title="Trả góp cho sinh viên"
+        sub="Lãi suất 0% cho kỳ hạn 3 tháng. Đăng ký trực tuyến, không giữ giấy tờ gốc."
       />
 
       <div className="tc-wrap">
@@ -81,7 +81,7 @@ export function InstallmentPageView() {
         <div className="gf-tool-split">
           <section aria-label="Cấu hình & Bảng tính trả góp">
             <div className="gf-tool-field-block" style={{ paddingTop: 0 }}>
-              <label htmlFor="gf-inst-page-select" className="gf-tool-section-label">Thiết bị đăng ký</label>
+              <label htmlFor="gf-inst-page-select" className="gf-tool-section-label">Chọn sản phẩm</label>
               <select
                 id="gf-inst-page-select"
                 className="gf-tool-select"
@@ -115,7 +115,7 @@ export function InstallmentPageView() {
                     className={`gf-tool-chip ${downPct === pct ? 'is-active' : ''}`}
                     onClick={() => setDownPct(pct)}
                   >
-                    {pct}% {pct === 30 ? '(Khuyên dùng)' : ''}
+                    {pct}% {pct === 30 ? '(Gợi ý)' : ''}
                   </button>
                 ))}
               </div>
@@ -139,13 +139,13 @@ export function InstallmentPageView() {
             </div>
 
             <div className="gf-inst-kpi-banner" aria-live="polite">
-              <span>Ước tính góp mỗi tháng ({months} kỳ · {ratePct === 0 ? '0% lãi' : `${ratePct}%/th`})</span>
+              <span>Ước tính góp mỗi tháng ({months} kỳ · {ratePct === 0 ? '0% lãi' : `${String(ratePct).replace('.', ',')}%/tháng`})</span>
               <strong>{formatVnd(monthlyAmount)}/tháng</strong>
             </div>
 
             <div className="gf-tool-facts" aria-live="polite" style={{ opacity: calculating ? 0.72 : 1 }}>
               <div className="gf-tool-fact">
-                <span>Giá thiết bị niêm yết</span>
+                <span>Giá sản phẩm</span>
                 <strong>{formatVnd(selectedProduct.price)}</strong>
               </div>
               <div className="gf-tool-fact">
@@ -154,11 +154,11 @@ export function InstallmentPageView() {
               </div>
               <div className="gf-tool-fact">
                 <span>Góp mỗi tháng ({months} kỳ)</span>
-                <strong className="is-accent">{formatVnd(monthlyAmount)}/th</strong>
+                <strong className="is-accent">{formatVnd(monthlyAmount)}/tháng</strong>
               </div>
               <div className="gf-tool-fact">
                 <span>Lãi suất áp dụng</span>
-                <strong>{ratePct === 0 ? '0% lãi suất' : `${ratePct}%/tháng`}</strong>
+                <strong>{ratePct === 0 ? '0%' : `${String(ratePct).replace('.', ',')}%/tháng`}</strong>
               </div>
               <div className="gf-tool-fact">
                 <span>Tổng thanh toán</span>
@@ -169,7 +169,7 @@ export function InstallmentPageView() {
 
           <section aria-label="Hồ sơ xét duyệt sinh viên">
             <span className="gf-tool-section-label" style={{ marginBottom: 14 }}>
-              Hồ sơ xác thực sinh viên &amp; eKYC (NĐ 13/2023)
+              Hồ sơ đăng ký trả góp
             </span>
             <InstallmentForm product={selectedProduct} downPct={downPct} months={months} />
           </section>
@@ -177,8 +177,8 @@ export function InstallmentPageView() {
       </div>
 
       <SubpageHoverBand
-        kicker="QUY TRÌNH XÉT DUYỆT TRẢ GÓP 0%"
-        heading="Rê Chuột Xem 3 Bước Nhận Máy Không Giữ Giấy Tờ"
+        kicker="CÁCH ĐĂNG KÝ"
+        heading="3 bước từ đăng ký đến nhận máy"
         items={INSTALLMENT_HOVER_STEPS}
       />
     </main>

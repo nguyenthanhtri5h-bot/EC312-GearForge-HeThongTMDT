@@ -19,13 +19,13 @@ interface SetupShowcase {
 
 const hw = VIBE_PORTFOLIO_CARDS.hardware;
 const SETUPS: SetupShowcase[] = [
-  { id: 'ai-uit', tag: 'AI & Deep Learning', campus: 'UIT · Khoa KHMT', title: 'Góc Lab AI & Code Multi-Screen', specs: 'Laptop Dev · 2 Màn Hình Code · Python/PyTorch', img: hw.realAiDev, cat: 'laptop-gaming', quote: 'Chạy PyTorch và code song song 3 màn hình mượt mà, duyệt trả góp 0% qua thẻ sinh viên.' },
-  { id: 'watercool-bk', tag: 'Custom PC RTX', campus: 'Bách Khoa · Cơ Điện Tử', title: 'Workstation Custom Tản Nước & Dual Screen', specs: 'i7-14700K · RTX 4070 Ti · Custom Loop', img: hw.realPcWorkstation, cat: 'pc-workstation', quote: 'Kiểm định SolidWorks và render ổn định 24h trước khi kỹ thuật viên giao tới KTX.' },
-  { id: 'ktx-desk', tag: 'KTX Compact', campus: 'KTX Khu B ĐHQG', title: 'Góc Bàn Học Tối Giản KTX Khu B', specs: 'Màn 27" QHD · Phím Cơ · Tay Cầm Dual', img: hw.realKtxCompact, cat: 'pc-workstation', quote: 'Tối ưu bàn học ký túc xá 1m², đi dây gọn gàng và giao nhanh trong 2 giờ.' },
-  { id: 'esports-dual', tag: 'KTPM & Dev', campus: 'UIT · Kỹ Thuật Phần Mềm', title: 'Battle Station 3 Màn Hình & PC RTX', specs: 'Core i7-14700K · RTX 4070 Super · 32GB', img: hw.realEsportsDual, cat: 'pc-workstation', quote: 'Cân mọi tác vụ đồ án nặng lẫn giải trí AAA độ phân giải cao không giật lag.' },
-  { id: 'oled-studio', tag: 'Creator OLED', campus: 'Media Club UIT', title: 'Góc Dựng Phim & Color Grading 4K', specs: 'Monitor Chuẩn Màu · Camera Rig · SSD NVMe', img: hw.realCreatorEditing, cat: 'gear', quote: 'Chuẩn màu điện ảnh cho dựng phim 4K, bảo hành điện tử theo Serial.' },
-  { id: 'gear-pro', tag: 'Gaming Gear', campus: 'CLB Esports Làng ĐH', title: 'Combo Phím Cơ Custom & Desk Mat', specs: 'Custom Mechanical · Kê Tay Gỗ · Dây Coiled', img: hw.realMechGear, cat: 'gear', quote: 'Switch êm ái không ồn phòng KTX, cảm giác gõ đầm tay chuẩn dân code & Esports.' },
-  { id: 'concept-creator', tag: 'Creator OLED', campus: 'KHTN · Khoa CNTT', title: 'Ultrabook Mỏng Nhẹ & Màn Ngoài Giảng Đường', specs: 'Dell XPS / Ultrabook · Màn 4K Viền Mỏng', img: hw.realUltrabookStudio, cat: 'laptop-ultrabook', quote: 'Không gian làm việc tối giản đón sáng tự nhiên dành cho sinh viên Thiết kế & Dev.' },
+  { id: 'ai-uit', tag: 'AI & Deep Learning', campus: 'UIT · Khoa KHMT', title: 'Góc lập trình nhiều màn hình', specs: 'Laptop · 2 màn hình rời · Python, PyTorch', img: hw.realAiDev, cat: 'laptop-gaming', quote: 'Hợp với sinh viên AI: vừa viết mã, vừa xem tài liệu và theo dõi mô hình đang chạy.' },
+  { id: 'watercool-bk', tag: 'Custom PC RTX', campus: 'Bách Khoa · Cơ Điện Tử', title: 'PC tản nhiệt nước, hai màn hình', specs: 'i7-14700K · RTX 4070 Ti · Custom Loop', img: hw.realPcWorkstation, cat: 'pc-workstation', quote: 'Hợp với SolidWorks và dựng hình 3D cần chạy tải nặng lâu.' },
+  { id: 'ktx-desk', tag: 'KTX Compact', campus: 'KTX Khu B ĐHQG', title: 'Bàn học gọn cho phòng KTX', specs: 'Màn 27" QHD · Phím cơ · Tay cầm', img: hw.realKtxCompact, cat: 'pc-workstation', quote: 'Bố trí vừa bàn khoảng 1 m², dây đi gọn phía sau.' },
+  { id: 'esports-dual', tag: 'KTPM & Dev', campus: 'UIT · Kỹ thuật Phần mềm', title: 'PC RTX với 3 màn hình', specs: 'Core i7-14700K · RTX 4070 Super · 32GB', img: hw.realEsportsDual, cat: 'pc-workstation', quote: 'Đủ mạnh cho đồ án nặng và chơi game ở độ phân giải cao.' },
+  { id: 'oled-studio', tag: 'Creator OLED', campus: 'Media Club UIT', title: 'Góc dựng phim 4K', specs: 'Màn hình chuẩn màu · Máy quay · SSD NVMe', img: hw.realCreatorEditing, cat: 'gear', quote: 'Màn hình chuẩn màu giúp chỉnh màu video chính xác hơn.' },
+  { id: 'gear-pro', tag: 'Gaming Gear', campus: 'CLB Esports Làng ĐH', title: 'Phím cơ và lót chuột cỡ lớn', specs: 'Phím cơ · Kê tay gỗ · Dây xoắn', img: hw.realMechGear, cat: 'gear', quote: 'Switch êm, không làm ồn bạn cùng phòng.' },
+  { id: 'concept-creator', tag: 'Creator OLED', campus: 'KHTN · Khoa CNTT', title: 'Ultrabook với màn hình ngoài', specs: 'Ultrabook · Màn 4K viền mỏng', img: hw.realUltrabookStudio, cat: 'laptop-ultrabook', quote: 'Góc làm việc tối giản, nhiều ánh sáng tự nhiên.' },
 ];
 
 const TAGS = ['Tất cả', 'AI & Deep Learning', 'Custom PC RTX', 'Creator OLED', 'KTX Compact', 'KTPM & Dev', 'Gaming Gear'];
@@ -55,9 +55,10 @@ export function SetupGalleryPageView() {
 
         <div className="tc-wrap">
           <button type="button" className="gf-news-crumb" onClick={() => navigateToPage('showcase')}>
-            &larr; Trang chủ / Góc máy sinh viên ĐHQG
+            &larr; Trang chủ / Góc máy sinh viên
           </button>
-          <h1 className="gf-news-h1">Góc Máy Sinh Viên</h1>
+          <h1 className="gf-news-h1">Góc máy sinh viên</h1>
+          <p style={{ margin: '0 0 18px', color: '#D4D4D8', fontSize: 15 }}>Ý tưởng bố trí góc học tập theo từng nhu cầu. Hình ảnh mang tính minh họa.</p>
 
           <div className="gf-news-bar">
             <nav className="gf-news-tabs" aria-label="Lọc góc máy theo nhu cầu">
@@ -132,7 +133,7 @@ export function SetupGalleryPageView() {
             </article>
 
             {rest.length > 0 && (
-              <section className="gf-news-grid" aria-label="Danh sách góc máy bàn giao">
+              <section className="gf-news-grid" aria-label="Danh sách góc máy gợi ý">
                 {rest.map((s) => (
                   <article key={s.id} className="gf-news-card">
                     <div className="gf-news-card-media">
@@ -167,7 +168,7 @@ export function SetupGalleryPageView() {
         posterSrc={GALLERY_MEDIA_DATA.posterSrc}
         verticalReel
         facts={GALLERY_MEDIA_DATA.facts}
-        ctaLabel="Đặt lịch build & giao KTX"
+        ctaLabel="Xem PC và linh kiện"
         onCta={() => navigateToPage('ecosystem')}
       />
     </main>

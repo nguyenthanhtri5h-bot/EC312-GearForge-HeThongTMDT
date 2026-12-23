@@ -54,9 +54,9 @@ export function HeroSection() {
       <div className="gf-hero-bottom-stack">
         <span className="gf-hero-eyebrow">GEARFORGE · ĐHQG-HCM</span>
         <h1 id="tc-h1" className="gf-hero-title">
-          Laptop &amp; PC hiệu năng cao cho sinh viên
+          Laptop và PC cho sinh viên
         </h1>
-        <p className="gf-hero-proof">Giao đến ký túc xá trong 2 giờ. Tra cứu bảo hành bằng số sê-ri.</p>
+        <p className="gf-hero-proof">Giao đến ký túc xá trong 2 giờ. Bảo hành theo số serial.</p>
         <div className="gf-hero-bottom-bar">
           <button
             type="button"

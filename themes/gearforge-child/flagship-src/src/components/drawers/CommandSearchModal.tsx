@@ -118,8 +118,8 @@ export function CommandSearchModal() {
       <div className="gf-drawer-panel" style={{ width: 'min(640px, calc(100vw - 24px))', borderRadius: 12, margin: '8vh auto auto', height: 'auto', maxHeight: '80vh' }}>
         <div className="gf-drawer-head">
           <div>
-            <h3>Tìm nhanh cấu hình</h3>
-            <span style={{ fontSize: 12.5, color: '#52525B' }}>Gõ tên máy, CPU, RTX hoặc nhấn Esc để đóng</span>
+            <h3>Tìm sản phẩm</h3>
+            <span style={{ fontSize: 12.5, color: '#52525B' }}>Nhập tên máy, CPU hoặc GPU. Nhấn Esc để đóng.</span>
           </div>
           <button type="button" className="gf-drawer-close" aria-label="Đóng tìm kiếm" onClick={() => setSearchOpen(false)}>
             &times;
@@ -168,7 +168,7 @@ export function CommandSearchModal() {
                   }}
                   style={{ background: 'none', border: 0, color: '#D13639', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', marginRight: 12 }}
                 >
-                  Tìm toàn bộ trong Kho sản phẩm →
+                  Tìm trong tất cả sản phẩm →
                 </button>
                 <button
                   type="button"
@@ -178,7 +178,7 @@ export function CommandSearchModal() {
                   }}
                   style={{ background: '#0A0A0A', color: '#FFFFFF', border: 0, borderRadius: 999, padding: '6px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
                 >
-                  Hỏi GearForge AI tư vấn
+                  Hỏi trợ lý AI
                 </button>
               </div>
             ) : matches.map((m) => (

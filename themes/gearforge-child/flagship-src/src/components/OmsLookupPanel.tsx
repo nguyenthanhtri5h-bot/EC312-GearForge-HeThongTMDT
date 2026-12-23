@@ -11,13 +11,13 @@ const STATUS_VI: Record<string, string> = {
   PENDING_PAYMENT: 'Chờ thanh toán',
   PENDING_INSTALLMENT_APPROVAL: 'Đang duyệt hồ sơ',
   L1_DOCS_VERIFIED: 'Đã kiểm giấy tờ',
-  L2_EDU_CONFIRMED: 'Đã xác thực .edu.vn',
-  APPROVED_WAITING_DOWNPAYMENT: 'Đã duyệt — Chờ trả trước',
-  ACTIVE_INSTALLMENT: 'Đang trả góp 0%',
+  L2_EDU_CONFIRMED: 'Đã xác nhận email sinh viên',
+  APPROVED_WAITING_DOWNPAYMENT: 'Đã duyệt, chờ trả trước',
+  ACTIVE_INSTALLMENT: 'Đang trả góp',
   PROCESSING: 'Đang kiểm định máy',
-  SERIAL_ASSIGNED: 'Đã gắn mã bảo hành',
+  SERIAL_ASSIGNED: 'Đã gắn số serial',
   SHIPPING: 'Đang giao hàng',
-  DELIVERED: 'Đã giao KTX',
+  DELIVERED: 'Đã giao hàng',
   COMPLETED: 'Hoàn tất',
   CANCELLED: 'Đã hủy',
   REFUNDED: 'Đã hoàn tiền',
@@ -100,7 +100,7 @@ export function OmsLookupPanel({
       </form>
 
       <div className="gf-oms-demo-row">
-        <span>Đơn mẫu ĐHQG:</span>
+        <span>Đơn mẫu:</span>
         {[542, 543].map((demoId) => (
           <button
             key={demoId}
@@ -118,7 +118,7 @@ export function OmsLookupPanel({
 
       {paidRedirect && (
         <div className="gf-oms-paid-banner">
-          <span>Đã tiếp nhận giao dịch từ cổng thanh toán. Hệ thống đang hiển thị trạng thái thực tế từ máy chủ cho đơn #{order?.orderId || initialOrderId}.</span>
+          <span>Đã nhận kết quả từ cổng thanh toán. Dưới đây là trạng thái mới nhất của đơn #{order?.orderId || initialOrderId}.</span>
           <button type="button" className="gf-oms-chip-btn" onClick={() => void runLookup(order?.orderId || initialOrderId)} disabled={loading}>
             {loading ? 'Đang cập nhật...' : 'Làm mới trạng thái'}
           </button>
@@ -158,10 +158,10 @@ export function OmsLookupPanel({
             <div className="gf-oms-compact-foot">
               <span>
                 Tiến độ hiện tại: <strong>{OMS_STEPS[activeIdx]?.label || STATUS_VI[order.status] || order.status}</strong>
-                {order.installment?.monthly_amount ? ` · Góp ${formatVnd(order.installment.monthly_amount)}/th` : ''}
+                {order.installment?.monthly_amount ? ` · Góp ${formatVnd(order.installment.monthly_amount)}/tháng` : ''}
               </span>
               <button type="button" className="gf-oms-link-cta" onClick={() => navigateToPage('tracking')}>
-                Mở 7 bước, Hóa đơn VAT &amp; Bảo hành Serial
+                Xem chi tiết đơn, hóa đơn và bảo hành
               </button>
             </div>
           ) : (
@@ -170,7 +170,7 @@ export function OmsLookupPanel({
                 <div className="gf-oms-inst-summary">
                   <span>Trả góp: <strong>{STATUS_VI[order.installment.status] || order.installment.status}</strong></span>
                   {order.installment.monthly_amount ? (
-                    <span>Mỗi tháng: <strong>{formatVnd(order.installment.monthly_amount)}/th</strong></span>
+                    <span>Mỗi tháng: <strong>{formatVnd(order.installment.monthly_amount)}/tháng</strong></span>
                   ) : null}
                 </div>
               )}

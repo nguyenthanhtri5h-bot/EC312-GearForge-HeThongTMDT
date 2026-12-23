@@ -1,6 +1,6 @@
 <?php
 /**
- * T-VAN Compliant PDF Invoice Generator (UC-12 / FR-10).
+ * PDF Invoice Generator (UC-12 / FR-10).
  *
  * Generates valid %PDF-1.4 documents containing seller Tax ID (MST), customer info,
  * order items with bound Serial Numbers (S/N), VAT breakdown (8% - 10%), and installment terms.
@@ -67,7 +67,7 @@ class GF_Invoice_PDF {
     }
 
     /**
-     * HTTP handler to download a T-VAN structured PDF invoice (with IDOR & nonce guard).
+     * HTTP handler to download the PDF invoice (with IDOR & nonce guard).
      */
     public static function handle_download_request(): void {
         if (!is_user_logged_in()) {
@@ -89,7 +89,9 @@ class GF_Invoice_PDF {
             wp_die('Không tìm thấy đơn hàng.', '404 Not Found', ['response' => 404]);
         }
 
-        $is_operator = current_user_can('manage_woocommerce') || current_user_can('gf_review_installments');
+        $is_operator = current_user_can('manage_woocommerce')
+            || current_user_can('gf_review_installments')
+            || (class_exists('GF_RBAC') && GF_RBAC::can_assign_serial());
         $is_owner    = (int) $order->get_customer_id() === get_current_user_id();
         if (!$is_operator && !$is_owner) {
             wp_die('403 Forbidden', '403 Forbidden', ['response' => 403]);
@@ -111,7 +113,7 @@ class GF_Invoice_PDF {
     }
 
     /**
-     * Build a standalone valid %PDF-1.4 binary document compliant with T-VAN fields.
+     * Build a standalone valid %PDF-1.4 binary document. No T-VAN transmission is performed.
      *
      * @return string|WP_Error Raw PDF bytes.
      */
@@ -123,7 +125,7 @@ class GF_Invoice_PDF {
 
         $serials     = GF_Serial_Manager::get_order_serials($order_id);
         $serial_list = array_column($serials, 'serial_number');
-        $serial_text = !empty($serial_list) ? implode(', ', $serial_list) : 'N/A';
+        $serial_text = !empty($serial_list) ? implode(', ', $serial_list) : 'Chua gan';
 
         $raw_mst        = sanitize_text_field((string) get_option('gf_seller_mst', self::SELLER_MST));
         $seller_mst     = self::ascii_safe($raw_mst) ?: self::SELLER_MST;
@@ -135,13 +137,14 @@ class GF_Invoice_PDF {
         $vat_amount     = $total_incl_vat - $pre_tax;
 
         $app          = class_exists('GF_Installment_Review') ? GF_Installment_Review::get_application_by_order($order_id) : null;
-        $payment_mode = $app ? ('Tra gop SV (' . $app['status'] . ')') : strtoupper((string) $order->get_payment_method());
+        $payment_mode = $app ? ('Tra gop SV (' . $app['status'] . ')') : (strtoupper((string) $order->get_payment_method()) ?: 'Chua chon');
 
         $lines = [
-            'HOA DON DIEN TU CHUAN T-VAN (ND 123/2020/ND-CP)',
+            'HOA DON BAN HANG GEARFORGE',
+            'Ban mo phong cho do an EC312, chua ket noi T-VAN',
             'Don vi ban: ' . self::SELLER_NAME . ' | MST: ' . $seller_mst,
-            'Ma don hang: #' . $order_id . ' | Ngay lap: ' . gmdate('Y-m-d H:i:s') . ' UTC',
-            'Khach hang: ' . self::ascii_safe($order->get_formatted_billing_full_name() ?: 'Khach hang Sinh vien'),
+            'Ma don hang: #' . $order_id . ' | Ngay lap: ' . wp_date('d/m/Y H:i', null, new DateTimeZone('Asia/Ho_Chi_Minh')),
+            'Khach hang: ' . self::ascii_safe(trim($order->get_formatted_billing_full_name()) ?: 'Khach hang'),
             'Hinh thuc thanh toan: ' . self::ascii_safe($payment_mode),
             '----------------------------------------------------------------',
         ];
@@ -151,15 +154,15 @@ class GF_Invoice_PDF {
                 '- %s (SL: %d) : %s VND',
                 self::ascii_safe($item->get_name()),
                 (int) $item->get_quantity(),
-                number_format((float) $item->get_total())
+                number_format((float) $item->get_total(), 0, ',', '.')
             );
         }
 
         $lines[] = 'Serial Number (S/N): ' . self::ascii_safe($serial_text);
         $lines[] = '----------------------------------------------------------------';
-        $lines[] = 'Tien hang truoc thue: ' . number_format($pre_tax) . ' VND';
-        $lines[] = sprintf('Thue suat VAT (%s%%):  %s VND', $vat_pct_label, number_format($vat_amount));
-        $lines[] = 'Tong thanh toan:      ' . number_format($total_incl_vat) . ' VND';
+        $lines[] = 'Tien hang truoc thue: ' . number_format($pre_tax, 0, ',', '.') . ' VND';
+        $lines[] = sprintf('Thue suat VAT (%s%%):  %s VND', $vat_pct_label, number_format($vat_amount, 0, ',', '.'));
+        $lines[] = 'Tong thanh toan:      ' . number_format($total_incl_vat, 0, ',', '.') . ' VND';
 
         return self::render_minimal_pdf($lines);
     }

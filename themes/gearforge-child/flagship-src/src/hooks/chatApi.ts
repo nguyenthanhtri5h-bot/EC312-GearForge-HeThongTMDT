@@ -13,16 +13,16 @@ export interface ChatMessage {
 }
 
 export const CHAT_STARTER_PROMPTS = [
-  'Laptop AI/Dev dưới 25tr',
+  'Laptop dưới 25 triệu',
   'Build PC RTX 4060',
-  'Trả góp 0% .edu.vn',
-  'Chính sách đổi trả 15 ngày',
+  'Trả góp sinh viên',
+  'Chính sách đổi trả',
 ];
 
 export const CHAT_INITIAL_MESSAGE: ChatMessage = {
   id: 'welcome-0',
   from: 'bot',
-  text: 'Chào bạn! Mình là **GearForge AI** — trợ lý tư vấn phần cứng từ kho 590+ cấu hình chính hãng. Bạn cần tìm Laptop/PC theo ngành học, ngân sách hay tư vấn trả góp **0% .edu.vn**?',
+  text: 'Chào bạn! Mình là **GearForge AI**. Bạn cần tìm máy theo ngành học, theo ngân sách hay muốn hỏi về trả góp?',
   followUps: CHAT_STARTER_PROMPTS,
 };
 

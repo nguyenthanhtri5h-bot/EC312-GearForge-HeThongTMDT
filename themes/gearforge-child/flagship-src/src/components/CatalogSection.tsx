@@ -145,7 +145,7 @@ export function CatalogSection({ hideCategoryTabs = false }: { hideCategoryTabs?
                     className="gf-grid-helper-card"
                     style={{ '--gf-span': 4 - (products.length % 4) } as CSSProperties}
                   >
-                    <span className="gf-grid-helper-badge">TƯ VẤN SINH VIÊN ĐHQG</span>
+                    <span className="gf-grid-helper-badge">TRẢ GÓP CHO SINH VIÊN</span>
                     <strong>Bạn muốn trả bao nhiêu mỗi tháng?</strong>
                     <span>Ước tính khoản trả góp →</span>
                   </a>

@@ -60,7 +60,7 @@ export function InstallmentForm({ product, downPct, months }: Props) {
       });
       setReceipt(outcome);
       if (outcome.ok && outcome.orderId) {
-        showToast(`Đã tiếp nhận hồ sơ #${outcome.appId} (Đơn #${outcome.orderId})!`);
+        showToast(`Đã nhận hồ sơ #${outcome.appId} (đơn #${outcome.orderId}).`);
         setConsent(false);
       }
     } catch {
@@ -181,10 +181,10 @@ export function InstallmentForm({ product, downPct, months }: Props) {
                 onClick={() => openDrawer('oms')}
                 style={{ background: 'none', border: 0, padding: 0, color: '#047857', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer' }}
               >
-                Mở tra cứu OMS #{receipt.orderId} →
+                Xem đơn #{receipt.orderId} →
               </button>
               <a href={receipt.trackingUrl} style={{ color: '#047857', fontWeight: 700, textDecoration: 'underline' }}>
-                Trang theo dõi chi tiết
+                Trang tra cứu đơn hàng
               </a>
             </div>
           )}
@@ -197,7 +197,7 @@ export function InstallmentForm({ product, downPct, months }: Props) {
         className="gf-submit-btn"
         disabled={!consent || submitting}
       >
-        {submitting ? 'Đang gửi hồ sơ...' : 'Nộp hồ sơ Trả góp 0% Sinh viên'}
+        {submitting ? 'Đang gửi hồ sơ...' : 'Nộp hồ sơ trả góp'}
       </button>
     </form>
   );

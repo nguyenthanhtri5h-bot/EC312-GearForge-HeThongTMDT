@@ -126,7 +126,7 @@ $invoice_url  = class_exists('GF_Invoice_PDF') ? GF_Invoice_PDF::get_download_ur
         </div>
         <?php if ($invoice_url !== '#'): ?>
             <a target="_blank" rel="noopener noreferrer" href="<?php echo esc_url($invoice_url); ?>" class="gf-btn gf-btn-ghost gf-btn-sm">
-                Tải Hóa đơn PDF (T-VAN)
+                Tải hóa đơn PDF
             </a>
         <?php endif; ?>
     </div>
@@ -198,7 +198,7 @@ $invoice_url  = class_exists('GF_Invoice_PDF') ? GF_Invoice_PDF::get_download_ur
 
     <?php if (!empty($serials)): ?>
         <div class="gf-serial-panel">
-            <h4>Mã Serial Number (S/N) &amp; Yêu cầu Bảo hành (UC-09)</h4>
+            <h4>Mã Serial Number (S/N) &amp; Yêu cầu bảo hành</h4>
             <ul class="gf-sn-list">
                 <?php foreach ($serials as $sn): ?>
                     <li>

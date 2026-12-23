@@ -15,7 +15,7 @@ function cleanRaw(val: string | undefined): string {
 
 function formatCpu(val: string | undefined): string {
   const clean = cleanRaw(val);
-  if (!clean || clean === 'Đang cập nhật') return 'Core / Ryzen';
+  if (!clean || clean === 'Đang cập nhật') return '';
   const ultra = clean.match(/Core\s*Ultra\s*([579])(?:\s*processor)?\s*[- ]?(\d{3}[A-Z]*)/i);
   if (ultra) return `Ultra ${ultra[1]} ${ultra[2]}`;
   const intel = clean.match(/(?:Intel\s*Core\s*)?(i[3579]|Core\s*[3579])(?:\s*processor)?\s*[- ]?(\d{3,5}[A-Z]*)/i);
@@ -29,19 +29,19 @@ function formatCpu(val: string | undefined): string {
 
 function formatGpu(val: string | undefined): string {
   const clean = cleanRaw(val);
-  if (!clean || clean === 'Đang cập nhật') return 'GPU Onboard';
+  if (!clean || clean === 'Đang cập nhật') return '';
   const rtx = clean.match(/(?:RTX|GTX)\s*\d{4}(?:\s*(?:Ti|SUPER|4GB|6GB|8GB|12GB|16GB))?/i);
   if (rtx) return rtx[0].replace(/\s+/g, ' ');
   const rx = clean.match(/(?:Radeon\s*)?(RX\s*\d{3,4}[A-Z]*|\d{3}M)/i);
   if (rx) return rx[1].startsWith('RX') ? rx[1] : `Radeon ${rx[1]}`;
   if (/arc/i.test(clean)) return 'Intel Arc';
-  if (/tích hợp|iris|uhd|graphics|onboard/i.test(clean)) return 'GPU Onboard';
+  if (/tích hợp|iris|uhd|graphics|onboard/i.test(clean)) return 'Card tích hợp';
   return clean.slice(0, 18);
 }
 
 function formatRam(val: string | undefined): string {
   const clean = cleanRaw(val);
-  if (!clean || clean === 'Đang cập nhật') return '16GB RAM';
+  if (!clean || clean === 'Đang cập nhật') return '';
   const ram = clean.match(/(\d+\s*GB)(?:\s*(LPDDR[45]X?|DDR[45]))?/i);
   if (ram) return `${ram[1].replace(/\s+/g, '')}${ram[2] ? ` ${ram[2].toUpperCase()}` : ''}`;
   return clean.slice(0, 18);
@@ -49,7 +49,7 @@ function formatRam(val: string | undefined): string {
 
 function formatStorage(val: string | undefined, screen: string | undefined): string {
   const clean = cleanRaw(val || screen);
-  if (!clean || clean === 'Đang cập nhật') return '512GB NVMe';
+  if (!clean || clean === 'Đang cập nhật') return '';
   const ssd = clean.match(/(\d+\s*(?:GB|TB))/i);
   if (ssd) return `${ssd[1].replace(/\s+/g, '')} SSD`;
   return clean.slice(0, 18);
@@ -57,7 +57,7 @@ function formatStorage(val: string | undefined, screen: string | undefined): str
 
 function formatScreenOrBoard(val: string | undefined, isPc: boolean): string {
   const clean = cleanRaw(val).replace(/\\,/g, ',');
-  if (!clean || clean === 'Đang cập nhật') return isPc ? 'Mainboard ATX/mATX' : '15.6" FHD';
+  if (!clean || clean === 'Đang cập nhật') return '';
   if (isPc) {
     const mb = clean.match(/\b([BHXZ]\d{3}[A-Z]?)\b/i);
     if (mb) return `Main ${mb[1].toUpperCase()}`;
@@ -79,31 +79,23 @@ export function extractCardSpecs(product: GearForgeProduct): CardSpecItem[] {
   const isPc = slug === 'pc' || slug.startsWith('pc-');
   const details = (product.specs.details || []).filter((d) => d && d.trim() !== '');
 
-  if (isGear) {
-    return [
-      { kind: 'cpu', label: (details[0] || product.category || 'Esports Gear').slice(0, 18), title: details[0] || product.category },
-      { kind: 'gpu', label: (details[1] || 'Chính hãng VAT').slice(0, 18), title: details[1] || 'Xuất hóa đơn VAT ĐHQG' },
-      { kind: 'ram', label: (details[2] || 'Bảo hành 24T').slice(0, 18), title: details[2] || 'Bảo hành chính hãng 24 tháng' },
-      { kind: 'extra', label: (details[3] || 'Giao KTX 2 giờ').slice(0, 18), title: details[3] || 'Giao nhanh KTX ĐHQG-HCM' },
-    ];
-  }
-
-  if (isComponent) {
-    const firstPart = cleanRaw(product.specs.cpu || product.specs.gpu || product.specs.ram) || details[0] || product.category;
-    return [
-      { kind: 'cpu', label: firstPart.slice(0, 18), title: firstPart },
-      { kind: 'gpu', label: (details[1] || details[0] || 'Tem Serial S/N').slice(0, 18), title: details[1] || 'Quản lý Serial chính hãng' },
-      { kind: 'ram', label: (details[2] || 'Bảo hành 36T').slice(0, 18), title: details[2] || 'Bảo hành 36 tháng' },
-      { kind: 'extra', label: (details[3] || 'Fullbox VAT').slice(0, 18), title: details[3] || 'Nguyên seal + hóa đơn VAT' },
-    ];
+  if (isGear || isComponent) {
+    const main = isComponent ? cleanRaw(product.specs.cpu || product.specs.gpu || product.specs.ram) : '';
+    const labels = [...new Set([main, ...details].filter(Boolean))];
+    const kinds = ['cpu', 'gpu', 'ram', 'extra'] as const;
+    return (labels.length > 0 ? labels : [product.category])
+      .slice(0, kinds.length)
+      .map((text, i) => ({ kind: kinds[i], label: text.slice(0, 18), title: text }));
   }
 
   const screenLabel = formatScreenOrBoard(product.specs.screen, isPc);
-  return [
+  // Ô nào thiếu dữ liệu thì ẩn, không điền thông số giả định.
+  const cells: CardSpecItem[] = [
     { kind: 'cpu', label: formatCpu(product.specs.cpu), title: product.specs.cpu || 'CPU' },
     { kind: 'gpu', label: formatGpu(product.specs.gpu), title: product.specs.gpu || 'GPU' },
     { kind: 'ram', label: formatRam(product.specs.ram), title: product.specs.ram || 'RAM' },
     { kind: 'extra', label: formatStorage(product.specs.storage, product.specs.screen), title: product.specs.storage || 'Lưu trữ' },
     { kind: 'screen', label: screenLabel, title: product.specs.screen || screenLabel },
   ];
+  return cells.filter((cell) => cell.label !== '');
 }

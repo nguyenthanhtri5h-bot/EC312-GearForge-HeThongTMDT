@@ -79,14 +79,14 @@ export function RiotDealsBento() {
     {
       id: 'deal-3',
       tag: `ƯU ĐÃI · ${deal3Cat}`,
-      title: deal3 ? cleanShortName(deal3.name) : 'Combo Phím Cơ & Chuột Esports ĐHQG',
+      title: deal3 ? cleanShortName(deal3.name) : 'Bàn phím cơ và chuột gaming',
       priceText: deal3 ? formatVnd(deal3.salePrice && deal3.salePrice > 0 ? deal3.salePrice : deal3.price) : undefined,
       thumb: deal3Thumb,
       action: () => (deal3 ? setQuickViewProduct(deal3) : navigateToPage('shop', { category: 'gear' })),
     },
     {
       id: 'sv-0',
-      tag: 'TÀI CHÍNH · 0% .EDU.VN',
+      tag: 'TRẢ GÓP 0%',
       title: 'Xem điều kiện trả góp với email .edu.vn',
       thumb: hw.realStudentEduDesk,
       action: () => openDrawer('installment'),
@@ -117,7 +117,7 @@ export function RiotDealsBento() {
             onClick={() => (heroDeal ? setQuickViewProduct(heroDeal) : navigateToPage('shop'))}
           >
             <div className="gf-riot-bento-lead-media">
-              <img src={hw.realGamingLaptop} alt={heroDeal?.name || 'Deal Tựu Trường ĐHQG GearForge'} />
+              <img src={hw.realGamingLaptop} alt={heroDeal?.name || 'Ưu đãi tựu trường GearForge'} />
               {heroPct > 0 && <span className="gf-riot-lead-badge">-{heroPct}%</span>}
             </div>
             <h3 className="gf-riot-lead-title">{shortName}</h3>
@@ -129,7 +129,7 @@ export function RiotDealsBento() {
             )}
             <span className="gf-riot-meta-row">
               <CrestIcon size={16} />
-              <span>{heroPct > 0 ? `ƯU ĐÃI · -${heroPct}%` : 'ƯU ĐÃI ĐỘC QUYỀN ĐHQG'}</span>
+              <span>{heroPct > 0 ? `ƯU ĐÃI · -${heroPct}%` : 'ƯU ĐÃI SINH VIÊN'}</span>
             </span>
           </button>
 

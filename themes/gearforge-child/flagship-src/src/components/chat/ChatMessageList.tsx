@@ -14,11 +14,11 @@ interface ChatMessageListProps {
 }
 
 const ACTION_LABELS: Record<Exclude<ChatSuggestedAction, 'none'>, string> = {
-  shop: 'Mở kho 590+ sản phẩm →',
-  installment: 'Tính & Nộp hồ sơ 0% →',
-  oms: 'Tra cứu đơn & S/N →',
+  shop: 'Xem sản phẩm →',
+  installment: 'Tính trả góp →',
+  oms: 'Tra cứu đơn hàng →',
   compare: 'So sánh cấu hình →',
-  ecosystem: 'Chọn máy theo ngành ĐHQG →',
+  ecosystem: 'Chọn máy theo ngành →',
 };
 
 function renderInlineBold(text: string, keyPrefix: string): React.ReactNode[] {

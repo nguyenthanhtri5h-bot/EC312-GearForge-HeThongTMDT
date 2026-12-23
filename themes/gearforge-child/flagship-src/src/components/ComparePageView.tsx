@@ -27,16 +27,16 @@ const SPEC_ROWS: SpecRowDef[] = [
     },
   },
   {
-    label: 'Trả góp 0%/tháng',
+    label: 'Góp mỗi tháng',
     getValue: (it) => {
       const p = parsePrice(it);
-      return p > 0 ? `${formatVnd(Math.round((p * 0.8) / 3))}/th (3 kỳ)` : 'Liên hệ';
+      return p > 0 ? `${formatVnd(Math.round((p * 0.8) / 3))}/tháng (3 tháng, trả trước 20%)` : 'Liên hệ';
     },
   },
   { label: 'CPU', getValue: (it) => it.specs?.cpu || 'Đang cập nhật' },
   { label: 'RAM', getValue: (it) => it.specs?.ram || 'Đang cập nhật' },
-  { label: 'GPU', getValue: (it) => it.specs?.gpu || 'Card tích hợp' },
-  { label: 'Lưu trữ', getValue: (it) => it.specs?.storage || '512GB NVMe' },
+  { label: 'GPU', getValue: (it) => it.specs?.gpu || 'Đang cập nhật' },
+  { label: 'Lưu trữ', getValue: (it) => it.specs?.storage || 'Đang cập nhật' },
   { label: 'Màn hình', getValue: (it) => it.specs?.screen || 'Đang cập nhật' },
   { label: 'Trọng lượng', getValue: (it) => it.specs?.weight || 'Đang cập nhật' },
 ];
@@ -60,11 +60,11 @@ export function ComparePageView() {
   return (
     <main className="tc gf-tool-page" id="tc-compare">
       <RiotSubpageHero
-        crumbLabel="Kho sản phẩm / So sánh cấu hình"
+        crumbLabel="Sản phẩm / So sánh cấu hình"
         crumbTarget="shop"
-        kicker="ĐỐI CHIẾU THÔNG SỐ · TỐI ĐA 3 THIẾT BỊ"
-        title={`So Sánh Cấu Hình (${compareItems.length}/3)`}
-        sub="Đối chiếu trực tiếp CPU, GPU, RAM, màn hình và mức góp 0%/tháng giữa các mẫu laptop hoặc workstation đang quan tâm."
+        kicker="TỐI ĐA 3 SẢN PHẨM"
+        title={`So sánh cấu hình (${compareItems.length}/3)`}
+        sub="Xem CPU, GPU, RAM, màn hình và mức góp mỗi tháng của các máy trên cùng một bảng."
       />
 
       <div className="tc-wrap">
@@ -73,18 +73,18 @@ export function ComparePageView() {
             <div className="gf-cmp-empty-copy">
               <CrestIcon size={36} />
               <div>
-                <h2>Khay So Sánh Cấu Hình Đang Trống (0/3)</h2>
+                <h2>Chưa có sản phẩm để so sánh</h2>
                 <p>
-                  Chọn tối đa 3 Laptop Gaming, Ultrabook hoặc PC AI cùng nhóm trong Kho Sản Phẩm để đối chiếu từng thông số CPU, GPU RTX, màn hình và khoản góp 0%/tháng.
+                  Bấm “+ So sánh” trên tối đa 3 sản phẩm cùng loại để xem chúng trên cùng một bảng.
                 </p>
               </div>
             </div>
             <div className="gf-cmp-empty-actions">
               <button type="button" className="gf-tool-btn-primary" onClick={() => void handleQuickDemoCompare()}>
-                So sánh nhanh 2 laptop nổi bật
+                Thử với 2 laptop nổi bật
               </button>
               <button type="button" className="gf-tool-link-btn is-light" onClick={() => navigateToPage('shop')}>
-                Mở Kho Sản Phẩm
+                Xem sản phẩm
               </button>
             </div>
           </div>
@@ -121,9 +121,10 @@ export function ComparePageView() {
                 <tbody>
                   {SPEC_ROWS.map((row) => {
                     const vals = compareItems.map((it) => row.getValue(it));
+                    if (vals.every((v) => v === 'Đang cập nhật')) return null;
                     const hasDiff = new Set(vals).size > 1;
                     if (diffOnly && !hasDiff) return null;
-                    const isPriceRow = row.label.startsWith('Giá') || row.label.startsWith('Trả góp');
+                    const isPriceRow = row.label.startsWith('Giá') || row.label.startsWith('Góp');
                     return (
                       <tr key={row.label} className={hasDiff ? 'is-diff' : ''}>
                         <th>{row.label}</th>
@@ -132,7 +133,7 @@ export function ComparePageView() {
                           return (
                             <td key={idx} className={isPriceRow ? 'gf-cmp-price-cell' : undefined}>
                               <span>{val}</span>
-                              {isBest && <span className="gf-cmp-best-pill">Giá tốt nhất</span>}
+                              {isBest && <span className="gf-cmp-best-pill">Giá thấp nhất</span>}
                             </td>
                           );
                         })}
@@ -169,7 +170,7 @@ export function ComparePageView() {
         posterSrc={COMPARE_MEDIA_DATA.posterSrc}
         verticalReel
         facts={COMPARE_MEDIA_DATA.facts}
-        ctaLabel="Thêm cấu hình từ Kho Sản Phẩm"
+        ctaLabel="Thêm sản phẩm để so sánh"
         onCta={() => navigateToPage('shop')}
       />
     </main>

@@ -21,15 +21,15 @@ export interface TopNavItem {
 
 export const SIMPLE_DROPDOWNS: Record<string, NavSubItem[]> = {
   ecosystem: [
-    { label: 'AI Builder Chọn Cấu Hình Ngành Học', href: '/he-sinh-thai/', icon: VIBE_PORTFOLIO_CARDS.hardware.laptopRogRgb },
-    { label: 'Quy Trình Test Stress Nhiệt & FPS', href: '/he-sinh-thai/', icon: VIBE_PORTFOLIO_CARDS.hardware.campusBkCad },
-    { label: 'Góc Máy Thực Tế SV ĐHQG-HCM', href: '/cau-hinh-mau/', icon: VIBE_PORTFOLIO_CARDS.hardware.campusUitAi },
-    { label: 'Ước Tính Trả Góp 0% Thẻ Sinh Viên', href: '#gf-installment', drawer: 'installment', icon: VIBE_PORTFOLIO_CARDS.hardware.galleryEsportsDesk },
+    { label: 'Chọn máy theo ngành học', href: '/he-sinh-thai/', icon: VIBE_PORTFOLIO_CARDS.hardware.laptopRogRgb },
+    { label: 'Quy trình kiểm máy', href: '/he-sinh-thai/', icon: VIBE_PORTFOLIO_CARDS.hardware.campusBkCad },
+    { label: 'Góc máy sinh viên', href: '/cau-hinh-mau/', icon: VIBE_PORTFOLIO_CARDS.hardware.campusUitAi },
+    { label: 'Tính trả góp', href: '#gf-installment', drawer: 'installment', icon: VIBE_PORTFOLIO_CARDS.hardware.galleryEsportsDesk },
   ],
   support: [
-    { label: 'Tra cứu đơn hàng & S/N (OMS)', href: '/tra-cuu-don-hang/' },
-    { label: 'So sánh cấu hình (tối đa 3 máy)', href: '/so-sanh-cau-hinh/', drawer: 'compare' },
-    { label: 'Ước tính Trả góp 0% (.edu.vn)', href: '#gf-installment', drawer: 'installment' },
+    { label: 'Tra cứu đơn hàng', href: '/tra-cuu-don-hang/' },
+    { label: 'So sánh cấu hình', href: '/so-sanh-cau-hinh/', drawer: 'compare' },
+    { label: 'Tính trả góp', href: '#gf-installment', drawer: 'installment' },
   ],
 };
 
@@ -43,14 +43,14 @@ export const TOP_NAV_ITEMS: TopNavItem[] = [
   },
   {
     id: 'services',
-    label: 'Hệ sinh thái',
+    label: 'Chọn theo ngành',
     href: '/he-sinh-thai/',
     icon: VIBE_PORTFOLIO_CARDS.hardware.pcWorkstation,
     dropdownKey: 'ecosystem',
   },
   {
     id: 'gallery',
-    label: 'Góc máy SV',
+    label: 'Góc máy',
     href: '/cau-hinh-mau/',
     icon: VIBE_PORTFOLIO_CARDS.hardware.laptopGaming,
   },

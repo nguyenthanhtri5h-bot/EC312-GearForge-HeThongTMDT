@@ -156,9 +156,9 @@ export function Header() {
           </nav>
 
           <div className="gf-hd-right">
-            <button type="button" className="gf-riot-icon-btn hide-mob" onClick={() => navigateToPage('tracking')} aria-label="Tra cứu đơn hàng và bảo hành ĐHQG" title="Tra cứu OMS ĐHQG-HCM">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19M12 2.5a14.5 14.5 0 0 0 0 19" /></svg>
-            </button>
+            <a className="gf-riot-icon-btn hide-mob" href={boot.routes.myAccount} aria-label={boot.user.loggedIn ? 'Tài khoản của bạn' : 'Đăng nhập'} title={boot.user.loggedIn ? 'Tài khoản' : 'Đăng nhập'}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><circle cx="12" cy="7.5" r="4" /><path d="M20 21a8 8 0 0 0-16 0" /></svg>
+            </a>
 
             <button type="button" className="gf-riot-search-pill hide-mob" onClick={() => setSearchOpen(true)} aria-label="Tìm kiếm cấu hình và linh kiện">
               <span>TÌM KIẾM</span>
@@ -172,7 +172,7 @@ export function Header() {
 
             <button type="button" className="gf-riot-cta-pill hide-mob" onClick={() => openDrawer('installment')}>TRẢ GÓP 0%</button>
 
-            <button type="button" className="menu-toggle" aria-label="Mở thực đơn di động" onClick={() => setMobileOpen((v) => !v)}>
+            <button type="button" className="menu-toggle" aria-label="Mở menu" onClick={() => setMobileOpen((v) => !v)}>
               {mobileOpen ? '\u2715' : '\u2630'}
             </button>
           </div>
@@ -196,16 +196,16 @@ export function Header() {
           ))}
           <div className="gf-mob-actions">
             <button type="button" className="gf-hd-pill" onClick={() => { setMobileOpen(false); setSearchOpen(true); }}>
-              Tìm kiếm nhanh sản phẩm
+              Tìm sản phẩm
             </button>
             <button type="button" className="gf-hd-pill" onClick={() => { setMobileOpen(false); openDrawer('compare'); }}>
-              So sánh cấu hình (3 máy)
+              So sánh cấu hình
             </button>
             <button type="button" className="gf-riot-cta-pill" onClick={() => { setMobileOpen(false); openDrawer('installment'); }}>
-              TRẢ GÓP 0% SINH VIÊN
+              TRẢ GÓP 0%
             </button>
             <a href={boot.routes.myAccount} className="gf-hd-pill">
-              Tài khoản sinh viên
+              {boot.user.loggedIn ? 'Tài khoản' : 'Đăng nhập'}
             </a>
           </div>
         </div>

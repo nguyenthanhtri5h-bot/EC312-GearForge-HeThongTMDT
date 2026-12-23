@@ -40,7 +40,7 @@ export function OmsSandboxBox({
       if (res.ok && json?.checkout_url) {
         setStatusMsg({
           ok: true,
-          text: `Đã tạo phiên Sandbox 3DS (${String(json.provider || provider).toUpperCase()} · ${formatVnd(Number(json.amount || 0))}). Đang chuyển cổng...`,
+          text: `Đã tạo phiên thanh toán thử nghiệm (${String(json.provider || provider).toUpperCase()} · ${formatVnd(Number(json.amount || 0))}). Đang chuyển trang...`,
         });
         window.open(String(json.checkout_url), '_blank', 'noopener,noreferrer');
       } else {
@@ -50,7 +50,7 @@ export function OmsSandboxBox({
         });
       }
     } catch {
-      setStatusMsg({ ok: false, text: 'Lỗi kết nối cổng thanh toán Sandbox 3DS.' });
+      setStatusMsg({ ok: false, text: 'Không kết nối được cổng thanh toán.' });
     } finally {
       setBusy(false);
     }
@@ -69,14 +69,14 @@ export function OmsSandboxBox({
       if (res.ok) {
         setStatusMsg({
           ok: true,
-          text: `QueryDR: trạng thái WC "${json.order_status}"${json.transaction_ref ? ` · Mã GD ${json.transaction_ref}` : ' (chưa ghi nhận giao dịch)'}.`,
+          text: `Trạng thái đơn: ${json.order_status}${json.transaction_ref ? ` · Mã giao dịch ${json.transaction_ref}` : ' (chưa ghi nhận giao dịch)'}.`,
         });
         await onOrderRefresh(order.orderId);
       } else {
-        setStatusMsg({ ok: false, text: json?.message || 'Không đối soát được giao dịch QueryDR.' });
+        setStatusMsg({ ok: false, text: json?.message || 'Không kiểm tra được giao dịch.' });
       }
     } catch {
-      setStatusMsg({ ok: false, text: 'Lỗi kết nối QueryDR.' });
+      setStatusMsg({ ok: false, text: 'Không kết nối được máy chủ.' });
     } finally {
       setBusy(false);
     }
@@ -86,14 +86,14 @@ export function OmsSandboxBox({
     <div className="gf-sandbox-card">
       <div className="gf-sandbox-head">
         <div>
-          <span className="gf-sandbox-badge">Cổng thanh toán Sandbox</span>
+          <span className="gf-sandbox-badge">Thanh toán thử nghiệm</span>
           <strong className="gf-sandbox-title">
-            {isDownpayment ? 'Thanh toán tiền trả trước qua Sandbox 3DS / VNPay' : 'Thanh toán đơn hàng qua Sandbox 3DS / VNPay'}
+            {isDownpayment ? 'Thanh toán khoản trả trước' : 'Thanh toán đơn hàng'}
           </strong>
         </div>
         <div className="gf-sandbox-controls">
           <select
-            aria-label="Chọn cổng thanh toán Sandbox"
+            aria-label="Chọn cổng thanh toán"
             className="gf-oms-input"
             style={{ minHeight: 34, padding: '0 10px', fontSize: 12, width: 'auto' }}
             value={provider}
@@ -111,7 +111,7 @@ export function OmsSandboxBox({
             disabled={busy}
             onClick={() => void launchSandbox3DS()}
           >
-            {busy ? 'Đang mở...' : 'Thanh toán 3DS →'}
+            {busy ? 'Đang mở...' : 'Thanh toán →'}
           </button>
           <button
             type="button"
@@ -120,7 +120,7 @@ export function OmsSandboxBox({
             disabled={busy}
             onClick={() => void checkQueryDr()}
           >
-            Đối soát QueryDR
+            Kiểm tra giao dịch
           </button>
         </div>
       </div>

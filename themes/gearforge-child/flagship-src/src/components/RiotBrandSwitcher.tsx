@@ -67,9 +67,9 @@ export function RiotBrandSwitcher({ open, onClose }: Props) {
 
   const col1: SwitcherGroup[] = [
     {
-      heading: 'KHO MÁY ĐHQG',
+      heading: 'SẢN PHẨM',
       links: [
-        { label: 'TẤT CẢ KHO MÁY ĐHQG', artId: 'all', onSelect: () => go(() => navigateToPage('shop')) },
+        { label: 'TẤT CẢ SẢN PHẨM', artId: 'all', onSelect: () => go(() => navigateToPage('shop')) },
         { label: 'LAPTOP GAMING RTX 40/50', artId: 'gaming', onSelect: () => go(() => navigateToPage('shop', { category: 'laptop-gaming' })) },
         { label: 'ULTRABOOK & ĐỒ HỌA OLED', artId: 'ultrabook', onSelect: () => go(() => navigateToPage('shop', { category: 'laptop-ultrabook' })) },
         { label: 'PC WORKSTATION AI', artId: 'pc', onSelect: () => go(() => navigateToPage('shop', { category: 'pc-workstation' })) },
@@ -80,18 +80,18 @@ export function RiotBrandSwitcher({ open, onClose }: Props) {
 
   const col2: SwitcherGroup[] = [
     {
-      heading: 'HỆ SINH THÁI ĐHQG',
+      heading: 'CHỌN MÁY',
       links: [
         { label: 'CHỌN MÁY THEO NGÀNH HỌC', artId: 'ecosystem', onSelect: () => go(() => navigateToPage('ecosystem')) },
-        { label: 'TRẢ GÓP 0% (.EDU.VN)', artId: 'installment', onSelect: () => go(() => openDrawer('installment')) },
-        { label: 'SO SÁNH 3 CẤU HÌNH', artId: 'compare', onSelect: () => go(() => openDrawer('compare')) },
+        { label: 'TRẢ GÓP 0%', artId: 'installment', onSelect: () => go(() => openDrawer('installment')) },
+        { label: 'SO SÁNH CẤU HÌNH', artId: 'compare', onSelect: () => go(() => openDrawer('compare')) },
         { label: 'QUY TRÌNH GIAO KTX 2 GIỜ', artId: 'ktxDelivery', onSelect: () => go(() => navigateToPage('ecosystem')) },
       ],
     },
     {
-      heading: 'GÓC MÁY THỰC TẾ',
+      heading: 'GÓC MÁY',
       links: [
-        { label: 'GÓC MÁY SINH VIÊN ĐHQG', artId: 'gallerySv', onSelect: () => go(() => navigateToPage('gallery')) },
+        { label: 'GÓC MÁY SINH VIÊN', artId: 'gallerySv', onSelect: () => go(() => navigateToPage('gallery')) },
         { label: 'SETUP AI LAB & CREATOR', artId: 'galleryLab', onSelect: () => go(() => navigateToPage('gallery')) },
       ],
     },
@@ -99,18 +99,18 @@ export function RiotBrandSwitcher({ open, onClose }: Props) {
 
   const col3: SwitcherGroup[] = [
     {
-      heading: 'HẬU MÃI & OMS',
+      heading: 'SAU KHI MUA',
       links: [
-        { label: 'TRA CỨU ĐƠN HÀNG OMS', artId: 'oms', onSelect: () => go(() => navigateToPage('tracking')) },
-        { label: 'BẢO HÀNH SERIAL & ĐỔI TRẢ', artId: 'serialRma', onSelect: () => go(() => navigateToPage('tracking')) },
-        { label: 'HÓA ĐƠN ĐIỆN TỬ VAT', artId: 'vatInvoice', onSelect: () => go(() => navigateToPage('tracking')) },
+        { label: 'TRA CỨU ĐƠN HÀNG', artId: 'oms', onSelect: () => go(() => navigateToPage('tracking')) },
+        { label: 'BẢO HÀNH VÀ ĐỔI TRẢ', artId: 'serialRma', onSelect: () => go(() => navigateToPage('tracking')) },
+        { label: 'HÓA ĐƠN', artId: 'vatInvoice', onSelect: () => go(() => navigateToPage('tracking')) },
       ],
     },
     {
       heading: 'GEARFORGE',
       links: [
         { label: 'TRANG CHỦ GEARFORGE', artId: 'homeFlagship', onSelect: () => go(() => navigateToPage('showcase')) },
-        { label: 'TRỢ LÝ AI TƯ VẤN CẤU HÌNH', artId: 'aiAdvisor', onSelect: () => go(() => setChatOpen(true)) },
+        { label: 'TRỢ LÝ AI', artId: 'aiAdvisor', onSelect: () => go(() => setChatOpen(true)) },
       ],
     },
   ];

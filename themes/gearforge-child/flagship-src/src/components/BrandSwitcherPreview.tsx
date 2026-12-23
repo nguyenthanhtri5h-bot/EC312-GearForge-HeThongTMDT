@@ -50,7 +50,7 @@ export function BrandSwitcherPreview({
             <img src={VIBE_PORTFOLIO_CARDS.hardware.swPromoEco} alt="Chọn cấu hình theo ngành học ĐHQG" />
           </div>
           <p className="gf-switcher-promo-cap">
-            Chọn đúng Laptop RTX &amp; PC AI theo khoa ĐHQG-HCM, duyệt trả góp 0% trong 3 tháng chỉ cần email .edu.vn.
+            Chọn laptop hoặc PC theo ngành học. Trả góp 0% trong 3 tháng cho sinh viên có email .edu.vn.
           </p>
         </button>
 
@@ -60,10 +60,10 @@ export function BrandSwitcherPreview({
           onClick={onSelectGallery}
         >
           <div className="gf-switcher-promo-media">
-            <img src={VIBE_PORTFOLIO_CARDS.hardware.swPromoGal} alt="Góc máy thực tế sinh viên ĐHQG" />
+            <img src={VIBE_PORTFOLIO_CARDS.hardware.swPromoGal} alt="Góc máy gợi ý cho sinh viên" />
           </div>
           <p className="gf-switcher-promo-cap">
-            Khám phá góc máy thực tế đã bàn giao tại UIT, Bách Khoa &amp; KHTN — test stress &amp; giao KTX trong 2 giờ.
+            Tham khảo cách bố trí góc học tập và chọn cấu hình tương tự.
           </p>
         </button>
       </div>

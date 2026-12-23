@@ -39,7 +39,7 @@ export function ContactSection() {
       });
       const json = await res.json();
       if (res.ok && json) {
-        setStatusMsg({ ok: true, text: json.message || 'Đã tiếp nhận yêu cầu! Bộ phận ĐHQG-HCM sẽ liên hệ lại sớm.' });
+        setStatusMsg({ ok: true, text: json.message || 'Đã nhận yêu cầu. GearForge sẽ liên hệ lại với bạn.' });
         setDetails('');
       } else {
         setStatusMsg({ ok: false, text: json?.message || 'Gửi thất bại, vui lòng thử lại hoặc gọi 1900 6868 07.' });
@@ -57,25 +57,25 @@ export function ContactSection() {
         <div className="contact-box-wrap">
           <div className="contact-box-ctn">
             <div className="contact-box-content">
-              <p className="contact-kicker">TRUNG TÂM HỖ TRỢ SINH VIÊN ĐHQG-HCM</p>
+              <p className="contact-kicker">HỖ TRỢ KHÁCH HÀNG</p>
               <h2 id="gf-contact-heading" className="contact-title">
-                Tra Cứu Đơn Hàng, Trả Góp 0% &amp; Kích Hoạt Bảo Hành
+                Tra cứu đơn, trả góp và bảo hành
               </h2>
               <p className="contact-sub">
-                Kiểm tra tiến độ giao hàng theo mã đơn, tải hóa đơn điện tử VAT, mở hồ sơ trả góp .edu.vn hoặc gửi yêu cầu bảo hành theo số Serial máy.
+                Nhập mã đơn để xem tiến độ, tải hóa đơn hoặc gửi yêu cầu bảo hành.
               </p>
 
               <div className="contact-facts">
                 <div className="contact-fact-row">
-                  <span>Giờ trực KTX Khu A &amp; B</span>
+                  <span>Giờ hỗ trợ tại KTX Khu A, B</span>
                   <strong>08:00 – 22:00 (T2 – CN)</strong>
                 </div>
                 <div className="contact-fact-row">
-                  <span>Thời gian giao nội khu</span>
-                  <strong>Trong 2 giờ · Miễn phí cài app</strong>
+                  <span>Giao hàng tại Làng Đại học</span>
+                  <strong>Trong 2 giờ</strong>
                 </div>
                 <div className="contact-fact-row">
-                  <span>Hotline &amp; Email kỹ thuật</span>
+                  <span>Hotline và email</span>
                   <strong>1900 6868 07 · support@gearforge.vn</strong>
                 </div>
               </div>
@@ -89,10 +89,10 @@ export function ContactSection() {
                     navigateToPage('tracking');
                   }}
                 >
-                  Mở trang tra cứu đơn hàng đầy đủ &rarr;
+                  Mở trang tra cứu đơn hàng &rarr;
                 </a>
                 <button type="button" className="contact-link-btn" onClick={() => setChatOpen(true)}>
-                  Mở Trợ lý AI GearForge tư vấn cấu hình &rarr;
+                  Hỏi trợ lý AI &rarr;
                 </button>
               </div>
             </div>
@@ -107,7 +107,7 @@ export function ContactSection() {
                     className={`tab-btn ${tab === 'support' ? 'active' : ''}`}
                     onClick={() => setTab('support')}
                   >
-                    Tra cứu &amp; Bảo hành
+                    Đơn hàng, bảo hành
                   </button>
                   <button
                     type="button"
@@ -125,7 +125,7 @@ export function ContactSection() {
                     className={`tab-btn ${tab === 'build' ? 'active' : ''}`}
                     onClick={() => setTab('build')}
                   >
-                    Build PC &amp; Ưu đãi
+                    Tư vấn PC
                   </button>
                 </div>
 
@@ -135,7 +135,7 @@ export function ContactSection() {
                   <form className="gf-flat-form" onSubmit={(e) => void handleSubmit(e)}>
                     <div className="gf-flat-grid-2">
                       <label className="gf-flat-field">
-                        <span className="gf-flat-label">Họ và tên sinh viên</span>
+                        <span className="gf-flat-label">Họ và tên</span>
                         <input
                           type="text"
                           className="gf-flat-input"
@@ -159,11 +159,11 @@ export function ContactSection() {
                     </div>
                     <label className="gf-flat-field">
                       <span className="gf-flat-label">
-                        {tab === 'installment' ? 'Mẫu máy muốn trả góp 0% (3 tháng)' : 'Ngân sách & nhu cầu Build PC / Nâng cấp'}
+                        {tab === 'installment' ? 'Máy bạn muốn trả góp' : 'Ngân sách và nhu cầu'}
                       </span>
                       <textarea
                         className="gf-flat-input gf-flat-textarea"
-                        placeholder={tab === 'installment' ? 'Ghi rõ tên máy, trả trước (20%–50%) và tòa KTX...' : 'Ví dụ: PC AI RTX 4060 ngân sách 25tr...'}
+                        placeholder={tab === 'installment' ? 'VD: Lenovo IdeaPad Slim 3, trả trước 30%' : 'VD: PC làm đồ họa, khoảng 25 triệu'}
                         value={details}
                         onChange={(e) => setDetails(e.target.value)}
                       />
@@ -174,7 +174,7 @@ export function ContactSection() {
                       </div>
                     )}
                     <button type="submit" className="gf-flat-submit" disabled={sending}>
-                      {sending ? 'Đang gửi...' : tab === 'installment' ? 'Gửi yêu cầu mở hồ sơ trả góp 0%' : 'Nhận cấu hình & ưu đãi SV'}
+                      {sending ? 'Đang gửi...' : tab === 'installment' ? 'Gửi yêu cầu trả góp' : 'Gửi yêu cầu tư vấn'}
                     </button>
                     {tab === 'installment' && (
                       <button
@@ -182,7 +182,7 @@ export function ContactSection() {
                         className="contact-link-btn"
                         onClick={() => openDrawer('installment', boot.products[0]?.id)}
                       >
-                        Hoặc mở trình ước tính Trả góp 0% chi tiết &rarr;
+                        Hoặc tự tính khoản góp &rarr;
                       </button>
                     )}
                   </form>

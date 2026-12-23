@@ -150,7 +150,7 @@ export function GearForgeProvider({ children }: { children: React.ReactNode }) {
     if (!boot.ajaxUrl) {
       if (clean !== 'BACKTOSCHOOL') { showToast('Mã ưu đãi không hợp lệ.'); return false; }
       setCart((prev) => recalcLocalCart(prev.items, { ...prev, coupons: [clean] }));
-      showToast(`Đã áp dụng mã ${clean} (-5% SV ĐHQG).`);
+      showToast(`Đã áp dụng mã ${clean}.`);
       return true;
     }
     try {
@@ -163,7 +163,7 @@ export function GearForgeProvider({ children }: { children: React.ReactNode }) {
 
   const toggleCompare = useCallback(async (productId: number) => {
     const exists = compareIds.includes(productId);
-    if (!exists && compareIds.length >= 3) { showToast('Chỉ so sánh tối đa 3 thiết bị cùng lúc.'); return; }
+    if (!exists && compareIds.length >= 3) { showToast('Chỉ so sánh được tối đa 3 sản phẩm.'); return; }
     if (!boot.ajaxUrl) {
       if (exists) {
         setCompareIds((p) => p.filter((id) => id !== productId));
@@ -183,9 +183,9 @@ export function GearForgeProvider({ children }: { children: React.ReactNode }) {
         const items = normalizeCompareItems(res.items, [products, boot.products || []], compareItems);
         setCompareItems(items);
         setCompareIds(items.map((it) => Number(it.id)));
-        showToast(exists ? 'Đã bỏ khỏi khay so sánh.' : `Đã thêm vào so sánh (${items.length}/3).`);
-      } else showToast(res.message || 'Không thể cập nhật khay so sánh.');
-    } catch { showToast('Lỗi kết nối khay so sánh.'); }
+        showToast(exists ? 'Đã bỏ khỏi danh sách so sánh.' : `Đã thêm vào so sánh (${items.length}/3).`);
+      } else showToast(res.message || 'Không thể cập nhật danh sách so sánh.');
+    } catch { showToast('Lỗi kết nối danh sách so sánh.'); }
   }, [boot.ajaxNonce, boot.ajaxUrl, boot.products, compareIds, compareItems, products, showToast]);
 
   const clearCompare = useCallback(async () => {

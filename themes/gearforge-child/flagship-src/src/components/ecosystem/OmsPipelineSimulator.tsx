@@ -4,26 +4,26 @@ const SERVICE_STEPS = [
   {
     id: 'pick',
     num: '01',
-    title: 'Đặt hàng & Chọn trả góp',
-    detail: 'Đặt trực tiếp hoặc gửi hồ sơ qua email .edu.vn — bảo mật dữ liệu tuyệt đối.',
+    title: 'Đặt hàng hoặc trả góp',
+    detail: 'Đặt hàng ngay hoặc gửi hồ sơ trả góp bằng email .edu.vn.',
   },
   {
     id: 'verify',
     num: '02',
-    title: 'Xác nhận SV nhanh',
-    detail: 'Đối chiếu thẻ SV ĐHQG-HCM trực tuyến, không giữ bản gốc giấy tờ.',
+    title: 'Xác nhận sinh viên',
+    detail: 'Kiểm tra thẻ sinh viên trực tuyến, không giữ giấy tờ gốc.',
   },
   {
     id: 'check',
     num: '03',
-    title: 'Test 30p & Gắn Serial',
-    detail: 'Kỹ thuật viên stress-test tải nặng & kích hoạt bảo hành điện tử theo S/N.',
+    title: 'Kiểm máy và gắn serial',
+    detail: 'Kỹ thuật viên chạy thử 30 phút và ghi số serial vào đơn hàng.',
   },
   {
     id: 'deliver',
     num: '04',
-    title: 'Giao KTX 2h & VAT',
-    detail: 'Cài sẵn phần mềm chuyên ngành, xuất hóa đơn điện tử & giao tận phòng.',
+    title: 'Giao đến KTX trong 2 giờ',
+    detail: 'Giao máy tận phòng, kiểm tra cùng bạn và gửi hóa đơn PDF.',
   },
 ];
 
@@ -61,8 +61,8 @@ export function OmsPipelineSimulator() {
     <section className="gf-pipe" aria-label="Quy trình đặt hàng đến nhận máy KTX">
       <div className="gf-pipe__head">
         <div>
-          <span className="gf-est-kicker">QUY TRÌNH GIAO NHẬN CHUẨN ĐHQG</span>
-          <h3 className="gf-pipe__title">4 Bước Từ Lúc Đặt Đến Khi Nhận Máy</h3>
+          <span className="gf-est-kicker">QUY TRÌNH GIAO NHẬN</span>
+          <h3 className="gf-pipe__title">4 bước từ lúc đặt đến khi nhận máy</h3>
         </div>
         <button type="button" className="gf-pipe__btn" onClick={runPreview} disabled={running}>
           {running ? 'Đang chạy quy trình...' : 'Xem mô phỏng 4 bước →'}

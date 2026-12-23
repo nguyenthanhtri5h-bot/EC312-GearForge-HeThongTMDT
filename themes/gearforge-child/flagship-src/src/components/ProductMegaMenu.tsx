@@ -28,19 +28,19 @@ export function ProductMegaMenu({ onSelect }: { onSelect?: () => void }) {
   };
 
   const hardwareLinks: SlimLink[] = [
-    { id: 'all', label: 'Tất cả Kho Máy ĐHQG', action: () => goShop() },
+    { id: 'all', label: 'Tất cả sản phẩm', action: () => goShop() },
     { id: 'gaming', label: 'Laptop Gaming RTX 40/50', action: () => goShop({ category: 'laptop-gaming' }) },
     { id: 'ultrabook', label: 'Ultrabook & Đồ họa OLED', action: () => goShop({ category: 'laptop-ultrabook' }) },
     { id: 'pc', label: 'PC Custom & Workstation AI', action: () => goShop({ category: 'pc-workstation' }) },
     { id: 'linhKien', label: 'Linh kiện & Card đồ họa', action: () => goShop({ category: 'linh-kien' }) },
-    { id: 'gear', label: 'Gaming Gear & Màn hình 240Hz', action: () => goShop({ category: 'gear' }) },
+    { id: 'gear', label: 'Gaming gear và phụ kiện', action: () => goShop({ category: 'gear' }) },
   ];
 
   const svLinks: SlimLink[] = [
     { id: 'ecosystem', label: 'Gợi ý máy theo ngành học', action: () => { onSelect?.(); navigateToPage('ecosystem'); } },
-    { id: 'installment', label: 'Trả góp 0% qua .edu.vn', action: () => { onSelect?.(); openDrawer('installment'); } },
-    { id: 'compare', label: 'So sánh tối đa 3 cấu hình', action: () => { onSelect?.(); openDrawer('compare'); } },
-    { id: 'tracking', label: 'Tra cứu đơn & Bảo hành S/N', action: () => { onSelect?.(); navigateToPage('tracking'); } },
+    { id: 'installment', label: 'Trả góp 0% cho sinh viên', action: () => { onSelect?.(); openDrawer('installment'); } },
+    { id: 'compare', label: 'So sánh cấu hình', action: () => { onSelect?.(); openDrawer('compare'); } },
+    { id: 'tracking', label: 'Tra cứu đơn và bảo hành', action: () => { onSelect?.(); navigateToPage('tracking'); } },
   ];
 
   const activePreview = MEGA_PREVIEW_ITEMS[activeId] || MEGA_PREVIEW_ITEMS.all;
@@ -57,7 +57,7 @@ export function ProductMegaMenu({ onSelect }: { onSelect?: () => void }) {
     >
       <div className="gf-mega-split">
         <div className="gf-slim-col">
-          <span className="gf-slim-title">Danh mục phần cứng</span>
+          <span className="gf-slim-title">Sản phẩm</span>
           {hardwareLinks.map((item) => (
             <button
               key={item.label}
@@ -74,7 +74,7 @@ export function ProductMegaMenu({ onSelect }: { onSelect?: () => void }) {
         </div>
 
         <div className="gf-slim-col">
-          <span className="gf-slim-title">Hỗ trợ Sinh viên</span>
+          <span className="gf-slim-title">Hỗ trợ</span>
           {svLinks.map((item) => (
             <button
               key={item.label}

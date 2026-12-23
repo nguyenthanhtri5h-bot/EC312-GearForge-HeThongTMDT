@@ -17,6 +17,11 @@ if (file_exists($gf_bridge_file)) {
     require_once $gf_bridge_file;
 }
 
+$gf_policy_file = get_stylesheet_directory() . '/inc/policy-pages.php';
+if (file_exists($gf_policy_file)) {
+    require_once $gf_policy_file;
+}
+
 $gf_ai_chatbot_file = get_stylesheet_directory() . '/inc/class-gf-ai-chatbot.php';
 if (file_exists($gf_ai_chatbot_file)) {
     require_once $gf_ai_chatbot_file;
@@ -273,17 +278,17 @@ add_action('template_redirect', static function (): void {
 add_filter('document_title_parts', static function (array $parts): array {
     $mode = gf_get_flagship_page_mode();
     if ($mode === 'ecosystem') {
-        $parts['title'] = 'Hệ sinh thái & Công cụ chọn máy';
+        $parts['title'] = 'Chọn máy theo ngành học';
     } elseif ($mode === 'gallery') {
-        $parts['title'] = 'Góc máy thực tế ĐHQG-HCM';
+        $parts['title'] = 'Góc máy sinh viên';
     } elseif ($mode === 'tracking') {
-        $parts['title'] = 'Tra cứu đơn hàng & Bảo hành S/N';
+        $parts['title'] = 'Tra cứu đơn hàng và bảo hành';
     } elseif ($mode === 'installment') {
-        $parts['title'] = 'Trả góp 0% Sinh viên ĐHQG-HCM';
+        $parts['title'] = 'Trả góp cho sinh viên';
     } elseif ($mode === 'compare') {
         $parts['title'] = 'So sánh cấu hình';
     } elseif ($mode === 'cart') {
-        $parts['title'] = 'Giỏ hàng GearForge';
+        $parts['title'] = 'Giỏ hàng';
     } elseif ($mode === 'shop') {
         $parts['title'] = 'Cửa hàng Laptop, PC & Gaming Gear';
     } elseif (function_exists('is_cart') && is_cart()) {
@@ -291,7 +296,7 @@ add_filter('document_title_parts', static function (array $parts): array {
     } elseif (function_exists('is_checkout') && is_checkout()) {
         $parts['title'] = 'Thanh toán';
     } elseif (function_exists('is_account_page') && is_account_page()) {
-        $parts['title'] = 'Tài khoản Sinh viên';
+        $parts['title'] = 'Tài khoản';
     }
     return $parts;
 }, 99);
@@ -304,10 +309,10 @@ add_filter('the_title', static function (string $title, int $post_id = 0): strin
         return 'Giỏ hàng của bạn';
     }
     if (function_exists('is_checkout') && is_checkout() && $post_id === (int) wc_get_page_id('checkout')) {
-        return 'Thanh toán & Xác nhận đơn';
+        return 'Thanh toán';
     }
     if (function_exists('is_account_page') && is_account_page() && $post_id === (int) wc_get_page_id('myaccount')) {
-        return 'Tài khoản Sinh viên';
+        return 'Tài khoản';
     }
     return $title;
 }, 20, 2);
@@ -542,8 +547,8 @@ add_action('wp_head', static function (): void {
         $og_img = get_stylesheet_directory_uri() . '/assets/flagship/vibe/videos/gf-hero-riot-poster.jpg';
         echo '<meta property="og:type" content="website" />' . "\n";
         echo '<meta property="og:site_name" content="GearForge ĐHQG-HCM" />' . "\n";
-        echo '<meta property="og:title" content="GearForge — Laptop RTX, PC AI & Gaming Gear Sinh Viên ĐHQG-HCM" />' . "\n";
-        echo '<meta property="og:description" content="Hệ thống Laptop RTX, PC Workstation AI & Gaming Gear chính hãng ĐHQG-HCM. Trả góp 0% .edu.vn, giao hỏa tốc KTX 2h, bảo hành S/N." />' . "\n";
+        echo '<meta property="og:title" content="GearForge - Laptop, PC và phụ kiện cho sinh viên" />' . "\n";
+        echo '<meta property="og:description" content="Laptop, PC và phụ kiện cho sinh viên. Trả góp 0% trong 3 tháng, giao KTX trong 2 giờ, bảo hành theo số serial." />' . "\n";
         echo '<meta property="og:url" content="' . esc_url($og_url) . '" />' . "\n";
         echo '<meta property="og:image" content="' . esc_url($og_img) . '" />' . "\n";
     }
@@ -577,8 +582,8 @@ add_action('wp_body_open', static function (): void {
 
             <nav class="gf-sec-nav" aria-label="Điều hướng chính">
                 <a class="gf-sec-nav-link <?php echo $cur_path === 'shop' ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/shop/')); ?>">SẢN PHẨM</a>
-                <a class="gf-sec-nav-link <?php echo $cur_path === 'he-sinh-thai' ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/he-sinh-thai/')); ?>">HỆ SINH THÁI</a>
-                <a class="gf-sec-nav-link <?php echo $cur_path === 'cau-hinh-mau' ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/cau-hinh-mau/')); ?>">GÓC MÁY SV</a>
+                <a class="gf-sec-nav-link <?php echo $cur_path === 'he-sinh-thai' ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/he-sinh-thai/')); ?>">CHỌN THEO NGÀNH</a>
+                <a class="gf-sec-nav-link <?php echo $cur_path === 'cau-hinh-mau' ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/cau-hinh-mau/')); ?>">GÓC MÁY</a>
                 <a class="gf-sec-nav-link <?php echo $cur_path === 'tra-cuu-don-hang' ? 'is-active' : ''; ?>" href="<?php echo esc_url($oms_url); ?>">TRA CỨU ĐƠN</a>
                 <a class="gf-sec-nav-link <?php echo $cur_path === 'so-sanh-cau-hinh' ? 'is-active' : ''; ?>" href="<?php echo esc_url($compare_url); ?>">SO SÁNH (<?php echo esc_html((string) $cmp_count); ?>)</a>
             </nav>
@@ -600,7 +605,7 @@ add_action('wp_body_open', static function (): void {
                         <span class="gf-sec-circle-badge"><?php echo esc_html((string) $cart_count); ?></span>
                     <?php endif; ?>
                 </a>
-                <a class="gf-sec-action-btn gf-sec-account-btn" href="<?php echo esc_url($account_url); ?>" aria-label="Tài khoản Sinh viên">
+                <a class="gf-sec-action-btn gf-sec-account-btn" href="<?php echo esc_url($account_url); ?>" aria-label="Tài khoản">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
                         <path d="M20 21a8 8 0 0 0-16 0"></path>
                         <circle cx="12" cy="7" r="4"></circle>
@@ -619,14 +624,14 @@ add_action('wp_body_open', static function (): void {
 
     <nav id="gf-sec-mobile-drawer" class="gf-sec-mobile-drawer" aria-label="Menu di động" hidden>
         <a href="<?php echo esc_url(home_url('/')); ?>"><span>Trang chủ GearForge</span><span>→</span></a>
-        <a href="<?php echo esc_url(home_url('/shop/')); ?>"><span>Sản phẩm chính hãng</span><span>→</span></a>
-        <a href="<?php echo esc_url(home_url('/he-sinh-thai/')); ?>"><span>Hệ sinh thái ĐHQG</span><span>→</span></a>
-        <a href="<?php echo esc_url(home_url('/cau-hinh-mau/')); ?>"><span>Góc máy Sinh viên ĐHQG</span><span>→</span></a>
-        <a href="<?php echo esc_url(home_url('/tra-gop/')); ?>"><span>Trả góp 0% (.edu.vn)</span><span>→</span></a>
-        <a href="<?php echo esc_url($compare_url); ?>"><span>So sánh cấu hình (3 máy)</span><span><?php echo esc_html((string) $cmp_count); ?></span></a>
-        <a href="<?php echo esc_url($oms_url); ?>"><span>Tra cứu đơn &amp; Bảo hành</span><span>→</span></a>
-        <a href="<?php echo esc_url($cart_url); ?>"><span>Giỏ hàng &amp; Thanh toán</span><span><?php echo esc_html((string) $cart_count); ?></span></a>
-        <a href="<?php echo esc_url($account_url); ?>"><span>Tài khoản Sinh viên</span><span>→</span></a>
+        <a href="<?php echo esc_url(home_url('/shop/')); ?>"><span>Sản phẩm</span><span>→</span></a>
+        <a href="<?php echo esc_url(home_url('/he-sinh-thai/')); ?>"><span>Chọn máy theo ngành</span><span>→</span></a>
+        <a href="<?php echo esc_url(home_url('/cau-hinh-mau/')); ?>"><span>Góc máy sinh viên</span><span>→</span></a>
+        <a href="<?php echo esc_url(home_url('/tra-gop/')); ?>"><span>Trả góp 0%</span><span>→</span></a>
+        <a href="<?php echo esc_url($compare_url); ?>"><span>So sánh cấu hình</span><span><?php echo esc_html((string) $cmp_count); ?></span></a>
+        <a href="<?php echo esc_url($oms_url); ?>"><span>Tra cứu đơn và bảo hành</span><span>→</span></a>
+        <a href="<?php echo esc_url($cart_url); ?>"><span>Giỏ hàng</span><span><?php echo esc_html((string) $cart_count); ?></span></a>
+        <a href="<?php echo esc_url($account_url); ?>"><span>Tài khoản</span><span>→</span></a>
     </nav>
     <?php
 }, 5);
@@ -646,7 +651,7 @@ add_action('wp_footer', static function (): void {
             <nav class="gf-sec-ft-links" aria-label="Điều hướng chân trang">
                 <a href="<?php echo esc_url(home_url('/')); ?>">TRANG CHỦ</a>
                 <a href="<?php echo esc_url(home_url('/shop/')); ?>">SẢN PHẨM</a>
-                <a href="<?php echo esc_url(home_url('/he-sinh-thai/')); ?>">HỆ SINH THÁI</a>
+                <a href="<?php echo esc_url(home_url('/he-sinh-thai/')); ?>">CHỌN THEO NGÀNH</a>
                 <a href="<?php echo esc_url(home_url('/tra-gop/')); ?>">TRẢ GÓP 0%</a>
                 <a href="<?php echo esc_url(home_url('/tra-cuu-don-hang/')); ?>">TRA CỨU ĐƠN</a>
             </nav>
@@ -655,12 +660,12 @@ add_action('wp_footer', static function (): void {
         </div>
 
         <div class="gf-sec-ft-bottom">
-            <span>© 2026 GEARFORGE VIETNAM — HỆ THỐNG LAPTOP, PC &amp; GEAR SINH VIÊN ĐHQG TP.HCM</span>
+            <span>© 2026 GearForge. Website đồ án môn EC312, Nhóm 7, UIT.</span>
             <span class="gf-sec-ft-legal" style="display:inline-flex;flex-wrap:wrap;gap:8px 16px;">
                 <a href="<?php echo esc_url(home_url('/chinh-sach-bao-hanh/')); ?>" style="color:#A1A1AA;text-decoration:none;">Chính sách bảo hành</a>
                 <a href="<?php echo esc_url(home_url('/chinh-sach-doi-tra/')); ?>" style="color:#A1A1AA;text-decoration:none;">Đổi trả 15 ngày</a>
                 <a href="<?php echo esc_url(home_url('/chinh-sach-bao-mat-nd13/')); ?>" style="color:#A1A1AA;text-decoration:none;">Bảo mật NĐ 13/2023</a>
-                <a href="<?php echo esc_url(home_url('/dieu-khoan-su-dung/')); ?>" style="color:#A1A1AA;text-decoration:none;">Điều khoản &amp; BCT</a>
+                <a href="<?php echo esc_url(home_url('/dieu-khoan-su-dung/')); ?>" style="color:#A1A1AA;text-decoration:none;">Điều khoản sử dụng</a>
             </span>
         </div>
     </footer>
@@ -935,7 +940,7 @@ if (!class_exists('GF_Core')) {
         $price = (float) $product->get_price();
         if ($price >= 5000000) {
             $monthly_3m = ($price * 0.8) / 3;
-            echo '<div class="gf-loop-installment">Trả góp SV 0%: ' . esc_html(number_format($monthly_3m, 0, ',', '.')) . 'đ/th (3 kỳ)</div>';
+            echo '<div class="gf-loop-installment">Góp từ ' . esc_html(number_format($monthly_3m, 0, ',', '.')) . 'đ/tháng</div>';
         }
     }, 6);
 
@@ -991,7 +996,7 @@ function gf_translate_ui_text(string $translated, string $text, string $domain):
     return match ($text) {
         'Home'                          => 'Trang chủ',
         'Description'                   => 'Mô tả chi tiết',
-        'Additional information'        => 'Thông số kỹ thuật',
+        'Additional information'        => (function_exists('is_checkout') && is_checkout()) ? 'Ghi chú đơn hàng' : 'Thông số kỹ thuật',
         'Reviews (%d)'                  => 'Đánh giá (%d)',
         'Reviews'                       => 'Đánh giá',
         'Filter'                        => 'Lọc giá',
@@ -1002,7 +1007,7 @@ function gf_translate_ui_text(string $translated, string $text, string $domain):
         'View cart'                     => 'Xem giỏ hàng',
         'Cart'                          => 'Giỏ hàng',
         'Checkout'                      => 'Thanh toán',
-        'My account'                    => 'Tài khoản Sinh viên',
+        'My account'                    => 'Tài khoản',
         'Proceed to checkout'           => 'Tiến hành thanh toán',
         'Update cart'                   => 'Cập nhật giỏ hàng',
         'Cart totals'                   => 'Tổng cộng giỏ hàng',
@@ -1014,18 +1019,21 @@ function gf_translate_ui_text(string $translated, string $text, string $domain):
         'Billing details'               => 'Thông tin nhận hàng',
         'Billing &amp; Shipping'        => 'Thông tin giao nhận',
         'Your order'                    => 'Đơn hàng của bạn',
-        'Additional information'        => 'Ghi chú bổ sung',
         'Product'                       => 'Sản phẩm',
         'Price'                         => 'Đơn giá',
         'Subtotal'                      => 'Tạm tính',
         'Subtotal:'                     => 'Tạm tính:',
         'Total'                         => 'Tổng cộng',
         'Total:'                        => 'Tổng cộng:',
-        'Have a coupon?'                => 'Có mã ưu đãi Sinh viên?',
+        'Have a coupon?'                => 'Có mã giảm giá?',
         'Click here to enter your code' => 'Nhấn để nhập mã (VD: BACKTOSCHOOL)',
-        'Apply coupon'                  => 'Áp dụng mã',
-        'Coupon:'                       => 'Mã ưu đãi:',
-        'Coupon code'                   => 'Nhập mã ưu đãi...',
+        'Apply coupon'                  => 'Áp dụng',
+        'Coupon:'                       => 'Mã giảm giá:',
+        'Coupon code'                   => 'Nhập mã giảm giá',
+        'Coupon code applied successfully.' => 'Đã áp dụng mã giảm giá.',
+        'Coupon has been removed.'      => 'Đã bỏ mã giảm giá.',
+        '[Remove]'                      => '[Bỏ mã]',
+        'Coupon: %s'                    => 'Mã giảm giá: %s',
         'First name'                    => 'Họ',
         'Last name'                     => 'Tên',
         'Phone'                         => 'Số điện thoại',
@@ -1045,7 +1053,7 @@ function gf_translate_ui_text(string $translated, string $text, string $domain):
         'Place order'                   => 'Đặt hàng ngay',
         'Dashboard'                     => 'Bảng điều khiển',
         'Orders'                        => 'Đơn hàng của bạn',
-        'Downloads'                     => 'Hóa đơn / Tải về',
+        'Downloads'                     => 'Tệp tải về',
         'Addresses'                     => 'Địa chỉ giao hàng',
         'Account details'               => 'Thông tin tài khoản',
         'Log out'                       => 'Đăng xuất',
@@ -1107,12 +1115,24 @@ add_filter('woocommerce_default_address_fields', static function (array $fields)
     return $fields;
 });
 
+// Cửa hàng chỉ giao trong nước.
+add_filter('woocommerce_countries_allowed_countries', static fn(): array => ['VN' => 'Việt Nam']);
+
+// Đơn giao tận nơi nên luôn cần số điện thoại để liên hệ.
+add_filter('pre_option_woocommerce_checkout_phone_field', static fn(): string => 'required');
+
+add_filter('woocommerce_get_privacy_policy_text', static function (string $text, string $type): string {
+    return $type === 'checkout'
+        ? 'Thông tin của bạn chỉ dùng để xử lý đơn hàng, giao hàng và bảo hành. Xem <a href="' . esc_url(home_url('/chinh-sach-bao-mat-nd13/')) . '">Chính sách bảo mật</a>.'
+        : 'Thông tin của bạn chỉ dùng để quản lý tài khoản và đơn hàng. Xem <a href="' . esc_url(home_url('/chinh-sach-bao-mat-nd13/')) . '">Chính sách bảo mật</a>.';
+}, 10, 2);
+
 add_filter('woocommerce_account_menu_items', static function (array $items): array {
     return array_merge($items, array_intersect_key([
         'dashboard'       => 'Bảng điều khiển',
         'orders'          => 'Đơn hàng của bạn',
-        'downloads'       => 'Hóa đơn điện tử',
-        'edit-address'    => 'Địa chỉ giao KTX',
+        'downloads'       => 'Tệp tải về',
+        'edit-address'    => 'Địa chỉ giao hàng',
         'edit-account'    => 'Thông tin tài khoản',
         'customer-logout' => 'Đăng xuất',
     ], $items));
@@ -1222,10 +1242,8 @@ function gf_flagship_extract_specs(WC_Product $product): array {
     }
 
     $is_pc           = has_term(['pc', 'pc-gaming', 'pc-do-hoa', 'pc-van-phong'], 'product_cat', $pid);
-    $is_part_or_gear = has_term(['vga', 'ram', 'cpu', 'linh-kien', 'gear', 'chuot', 'ban-phim', 'lot-chuot'], 'product_cat', $pid);
     if ($is_pc && $screen === '') {
-        $mb = trim((string) get_post_meta($pid, '_gf_mainboard', true));
-        $screen = $mb !== '' ? $mb : 'Case PC Custom';
+        $screen = trim((string) get_post_meta($pid, '_gf_mainboard', true));
     }
 
     $details_raw = get_post_meta($pid, '_gf_detail_specs', true);
@@ -1238,12 +1256,13 @@ function gf_flagship_extract_specs(WC_Product $product): array {
     }
 
     return [
-        'cpu'     => $cpu !== '' ? $cpu : ($is_part_or_gear ? 'Chính hãng GearForge' : 'Đang cập nhật'),
-        'ram'     => $ram !== '' ? $ram : ($is_part_or_gear ? 'Bảo hành 36T' : '16GB DDR5'),
-        'gpu'     => $gpu !== '' ? $gpu : ($is_part_or_gear ? 'Tem Serial S/N' : 'Card tích hợp'),
-        'storage' => $storage !== '' ? $storage : ($is_part_or_gear ? 'Fullbox VAT' : '512GB NVMe'),
-        'screen'  => $screen !== '' ? $screen : ($is_part_or_gear ? 'Chính hãng' : '15.6" FHD/OLED'),
-        'weight'  => $weight !== '' ? $weight : '1.7 kg',
+        // Thiếu dữ liệu thì để trống, giao diện tự ẩn hoặc ghi "Đang cập nhật". Không điền thông số giả định.
+        'cpu'     => $cpu,
+        'ram'     => $ram,
+        'gpu'     => $gpu,
+        'storage' => $storage,
+        'screen'  => $screen,
+        'weight'  => $weight,
         'details' => $details,
     ];
 }
@@ -1553,7 +1572,7 @@ function gf_flagship_serialize_oms_order(int $order_id, bool $allow_demo_guest =
         'status'       => $status,
         'wcStatus'     => $order->get_status(),
         'total'        => (float) $order->get_total(),
-        'createdAt'    => $created_dt ? $created_dt->date_i18n('d/m/Y H:i') : '',
+        'createdAt'    => $created_dt ? wp_date('d/m/Y H:i', $created_dt->getTimestamp(), new DateTimeZone('Asia/Ho_Chi_Minh')) : '',
         'customerName' => $cust_name,
         'items'        => $items,
         'serials'      => $serials,

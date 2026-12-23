@@ -426,6 +426,8 @@
 }
 
 .gf-tool-btn-primary:hover { background: #B22C2F; }
+.tc a.gf-tool-btn-primary,
+.tc a.gf-tool-btn-primary:hover { color: #FFFFFF; }
 
 .gf-tool-link-btn {
   border: 0;

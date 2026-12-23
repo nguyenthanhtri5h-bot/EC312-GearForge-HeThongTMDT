@@ -30,11 +30,11 @@ export function CartPageView() {
   return (
     <main className="tc gf-tool-page" id="tc-cart">
       <RiotSubpageHero
-        crumbLabel="Kho sản phẩm / Giỏ hàng sinh viên"
+        crumbLabel="Sản phẩm / Giỏ hàng"
         crumbTarget="shop"
-        kicker="GIAO HỎA TỐC KTX 2 GIỜ · HÓA ĐƠN VAT"
-        title={`Giỏ Hàng GearForge (${cart.count})`}
-        sub="Kiểm tra cấu hình đã chọn, áp dụng mã ưu đãi sinh viên ĐHQG và tiến hành thanh toán hoặc đăng ký trả góp 0%."
+        kicker="GIAO KTX TRONG 2 GIỜ"
+        title={`Giỏ hàng (${cart.count})`}
+        sub="Kiểm tra sản phẩm, nhập mã giảm giá rồi thanh toán hoặc đăng ký trả góp."
       />
 
       <div className="tc-wrap">
@@ -45,10 +45,10 @@ export function CartPageView() {
               <CrestIcon size={36} />
               <div>
                 <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--gf-font-display)', fontSize: 22, fontWeight: 800, color: '#FFFFFF' }}>
-                  Giỏ Hàng Sinh Viên Đang Trống
+                  Giỏ hàng đang trống
                 </h2>
                 <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: 'rgba(241,240,236,0.78)' }}>
-                  Giao hỏa tốc KTX Khu A &amp; B trong 2 giờ, miễn phí stress-test 30 phút &amp; áp mã <strong style={{ color: '#FFFFFF' }}>BACKTOSCHOOL</strong> giảm thêm 5%.
+                  Đơn từ 10 triệu được giảm 500.000đ khi nhập mã <strong style={{ color: '#FFFFFF' }}>BACKTOSCHOOL</strong>. Giao KTX Khu A, B trong 2 giờ.
                 </p>
               </div>
             </div>
@@ -92,34 +92,34 @@ export function CartPageView() {
 
               <form onSubmit={handleFormCoupon} style={{ paddingTop: 22, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
                 <div style={{ flex: '1 1 220px' }}>
-                  <label htmlFor="gf-cart-coupon" className="gf-tool-section-label">Mã ưu đãi sinh viên ĐHQG</label>
+                  <label htmlFor="gf-cart-coupon" className="gf-tool-section-label">Mã giảm giá</label>
                   <input
                     id="gf-cart-coupon"
                     type="text"
                     className="gf-tool-input"
-                    placeholder="Nhập BACKTOSCHOOL (-5%)..."
+                    placeholder="Nhập mã, ví dụ BACKTOSCHOOL"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
                   />
                 </div>
                 <button type="submit" className="gf-tool-btn-primary" disabled={applying || !couponInput.trim()}>
-                  {applying ? 'Đang áp...' : 'Áp mã ưu đãi'}
+                  {applying ? 'Đang áp dụng...' : 'Áp dụng'}
                 </button>
                 <button type="button" className="gf-tool-link-btn" onClick={() => void submitCoupon('BACKTOSCHOOL')}>
-                  Dùng nhanh BACKTOSCHOOL (-5%)
+                  Dùng mã BACKTOSCHOOL (giảm 500.000đ, đơn từ 10 triệu)
                 </button>
               </form>
             </section>
 
             <aside className="gf-cart-dark-summary" aria-label="Tổng kết đơn hàng">
-              <span className="gf-tool-kicker" style={{ margin: 0 }}>TỔNG KẾT ĐƠN HÀNG</span>
+              <span className="gf-tool-kicker" style={{ margin: 0 }}>TÓM TẮT ĐƠN HÀNG</span>
               <div className="gf-cart-dark-row">
                 <span>Tạm tính</span>
                 <strong>{formatVnd(cart.subtotal)}</strong>
               </div>
               {cart.discount > 0 && (
                 <div className="gf-cart-dark-row">
-                  <span>Giảm giá ưu đãi</span>
+                  <span>Giảm giá</span>
                   <strong style={{ color: '#34D399' }}>−{formatVnd(cart.discount)}</strong>
                 </div>
               )}
@@ -136,7 +136,7 @@ export function CartPageView() {
                 style={{ alignSelf: 'center' }}
                 onClick={() => navigateToPage('installment')}
               >
-                Hoặc đăng ký Trả góp 0% (.edu.vn) &rarr;
+                Hoặc đăng ký trả góp &rarr;
               </button>
             </aside>
           </div>
@@ -150,7 +150,7 @@ export function CartPageView() {
         videoSrc={CART_MEDIA_DATA.videoSrc}
         posterSrc={CART_MEDIA_DATA.posterSrc}
         facts={CART_MEDIA_DATA.facts}
-        ctaLabel="Chọn thêm thiết bị tại Kho"
+        ctaLabel="Chọn thêm sản phẩm"
         onCta={() => navigateToPage('shop')}
       />
     </main>

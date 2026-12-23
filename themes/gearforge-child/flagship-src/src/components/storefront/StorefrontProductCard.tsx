@@ -109,7 +109,7 @@ export function StorefrontProductCard({ product, compact = false, showFlashBar =
 
         {discPct > 0 && <span className="xg-disc-badge">-{discPct}%</span>}
         <span className={`gf-prod-stock ${isOut ? 'is-out' : ''}`}>
-          {isOut ? 'Hết hàng' : 'Sẵn kho'}
+          {isOut ? 'Hết hàng' : 'Còn hàng'}
         </span>
 
         {media.hasSecondAngle && (
@@ -158,8 +158,8 @@ export function StorefrontProductCard({ product, compact = false, showFlashBar =
           {!compact && (
             <div className="xg-sv-hook">
               {effectivePrice >= 3000000
-                ? `Góp dự kiến ${formatVnd(monthly)}/tháng`
-                : 'Chính hãng ĐHQG · Giao KTX 2 giờ'}
+                ? `Góp từ ${formatVnd(monthly)}/tháng`
+                : 'Giao KTX trong 2 giờ'}
             </div>
           )}
         </div>

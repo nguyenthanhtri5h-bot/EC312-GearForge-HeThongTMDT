@@ -323,6 +323,10 @@
     padding: 0 10px;
   }
 }
+@media (max-width: 767px) {
+  /* Màn nhỏ: nút che ảnh, chạm vào thẻ đã mở trang chi tiết. */
+  .xg-qv-float { display: none; }
+}
 
 .xg-disc-badge {
   position: absolute;
@@ -524,6 +528,11 @@
 .tc .gf-prod-actions .gf-act-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  /* Thẻ hẹp (lưới 2 cột) xếp dọc, thẻ rộng giữ hai nút cạnh nhau. */
+  .tc .gf-prod-actions { grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); }
 }
 
 /* Mobile Sticky Bottom Bar */

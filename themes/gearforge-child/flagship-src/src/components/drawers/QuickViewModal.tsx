@@ -25,13 +25,13 @@ export function QuickViewModal() {
   const monthly3m = p.monthly3m && p.monthly3m > 0 ? p.monthly3m : Math.round((p.price * 0.8) / 3);
   const inCompare = compareIds.includes(p.id);
   const specsList = [
-    ['Vi xử lý (CPU)', p.specs.cpu || 'Đang cập nhật'],
-    ['Bộ nhớ RAM', p.specs.ram || '16GB DDR5'],
-    ['Card đồ họa (GPU)', p.specs.gpu || 'Card tích hợp'],
-    ['Ổ cứng (SSD)', p.specs.storage || '512GB NVMe'],
-    ['Màn hình', p.specs.screen || '15.6" FHD/OLED'],
-    ['Trọng lượng', p.specs.weight || '1.7 kg'],
-  ];
+    ['Vi xử lý (CPU)', p.specs.cpu],
+    ['Bộ nhớ RAM', p.specs.ram],
+    ['Card đồ họa (GPU)', p.specs.gpu],
+    ['Ổ cứng (SSD)', p.specs.storage],
+    ['Màn hình', p.specs.screen],
+    ['Trọng lượng', p.specs.weight],
+  ].filter((row): row is [string, string] => Boolean(row[1]));
 
   return (
     <div
@@ -67,10 +67,10 @@ export function QuickViewModal() {
                 {formatVnd(p.price)}
               </div>
               <div style={{ fontSize: 13.5, color: '#047857', fontWeight: 700 }}>
-                Trả góp 0% (3 tháng): chỉ từ {formatVnd(monthly3m)}/tháng
+                Trả góp 0% trong 3 tháng: {formatVnd(monthly3m)}/tháng
               </div>
               <div style={{ fontSize: 13, color: '#52525B' }}>
-                Tình trạng: <strong style={{ color: '#0A0A0A' }}>{p.stockStatus === 'outofstock' ? 'Tạm hết hàng' : 'Còn hàng — Giao KTX 2 giờ'}</strong>
+                Tình trạng: <strong style={{ color: '#0A0A0A' }}>{p.stockStatus === 'outofstock' ? 'Tạm hết hàng' : 'Còn hàng, giao KTX trong 2 giờ'}</strong>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
                 <button
@@ -114,10 +114,10 @@ export function QuickViewModal() {
                 openDrawer('installment', p.id);
               }}
             >
-              Ước tính Trả góp 0% cho máy này →
+              Tính trả góp cho máy này →
             </button>
             <a href={p.permalink} className="gf-act-btn is-primary" style={{ textDecoration: 'none' }}>
-              Xem trang chi tiết đầy đủ →
+              Xem chi tiết sản phẩm →
             </a>
           </div>
         </div>

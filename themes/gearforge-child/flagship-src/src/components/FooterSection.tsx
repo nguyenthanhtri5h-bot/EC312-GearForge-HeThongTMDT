@@ -2,21 +2,21 @@ import { useGearForgeStore } from '../hooks/useGearForgeStore';
 import { CrestIcon } from './BrandLogo';
 
 const FOOTER_LINKS = [
-  { label: 'KHO SẢN PHẨM', mode: 'shop' as const },
+  { label: 'SẢN PHẨM', mode: 'shop' as const },
   { label: 'TRẢ GÓP 0%', drawer: 'installment' as const },
-  { label: 'TRA CỨU ĐƠN OMS', mode: 'tracking' as const },
-  { label: 'GÓC MÁY SV ĐHQG', mode: 'gallery' as const },
-  { label: 'HỆ SINH THÁI AI', mode: 'ecosystem' as const },
+  { label: 'TRA CỨU ĐƠN', mode: 'tracking' as const },
+  { label: 'GÓC MÁY SINH VIÊN', mode: 'gallery' as const },
+  { label: 'CHỌN MÁY THEO NGÀNH', mode: 'ecosystem' as const },
   { label: 'SO SÁNH CẤU HÌNH', drawer: 'compare' as const },
-  { label: 'BẢO HÀNH ĐIỆN TỬ', mode: 'tracking' as const },
-  { label: 'LIÊN HỆ 1900 6868', mode: 'ecosystem' as const },
+  { label: 'BẢO HÀNH', mode: 'tracking' as const },
+  { label: 'HOTLINE 1900 6868 07', mode: 'ecosystem' as const },
 ];
 
 const LEGAL_LINKS = [
   { label: 'Chính sách bảo hành', href: '/chinh-sach-bao-hanh/' },
   { label: 'Đổi trả 15 ngày', href: '/chinh-sach-doi-tra/' },
   { label: 'Bảo mật NĐ 13/2023', href: '/chinh-sach-bao-mat-nd13/' },
-  { label: 'Điều khoản & BCT', href: '/dieu-khoan-su-dung/' },
+  { label: 'Điều khoản sử dụng', href: '/dieu-khoan-su-dung/' },
 ];
 
 export function FooterSection() {
@@ -75,14 +75,14 @@ export function FooterSection() {
 
         <div className="gf-riot-ft-bottom">
           <p className="gf-riot-ft-copy">
-            KTX Khu A/B ĐHQG-HCM &nbsp;|&nbsp; &copy; năm 2026 bởi GearForge Việt Nam. Đã đăng ký bản quyền.
+            &copy; 2026 GearForge. Website đồ án môn EC312, Nhóm 7, UIT.
           </p>
           <button
             type="button"
             className="gf-riot-ft-top-btn"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
-            TỚI ĐẦU TRANG &#9650;
+            LÊN ĐẦU TRANG &#9650;
           </button>
         </div>
       </div>

@@ -18,11 +18,11 @@ export function RiotEcosystemStrip() {
   const hw = VIBE_PORTFOLIO_CARDS.hardware;
 
   const cards: EcosystemCard[] = [
-    { id: 'ai', step: '01', title: 'AI BUILDER', sub: 'Gợi ý cấu hình theo ngành ĐHQG', img: hw.ecoCardAi, action: () => navigateToPage('ecosystem') },
-    { id: 'setup', step: '02', title: 'ĐHQG SETUP', sub: 'Góc máy thực tế sinh viên đã giao', img: hw.ecoCardSetup, action: () => navigateToPage('gallery') },
-    { id: 'lab', step: '03', title: 'LAB STRESS', sub: 'Test tải nặng 30p trước xuất kho', img: hw.riotEcoStressLab, action: () => setVideoModalSrc(VIBE_VIDEOS.heroShowcase) },
-    { id: 'oms', step: '04', title: 'BẢO HÀNH', sub: 'Tra cứu bảo hành & hóa đơn VAT', img: hw.ecoCardOms, action: () => navigateToPage('tracking') },
-    { id: 'sv-club', step: '05', title: 'GIAO KTX 2 GIỜ', sub: 'Giao hỏa tốc KTX Khu A & B', img: hw.swKtxDelivery, action: () => navigateToPage('tracking') },
+    { id: 'ai', step: '01', title: 'CHỌN THEO NGÀNH', sub: 'Gợi ý cấu hình theo ngành học', img: hw.ecoCardAi, action: () => navigateToPage('ecosystem') },
+    { id: 'setup', step: '02', title: 'GÓC MÁY', sub: 'Ý tưởng bố trí góc học tập', img: hw.ecoCardSetup, action: () => navigateToPage('gallery') },
+    { id: 'lab', step: '03', title: 'KIỂM MÁY', sub: 'Chạy thử 30 phút trước khi giao', img: hw.riotEcoStressLab, action: () => setVideoModalSrc(VIBE_VIDEOS.heroShowcase) },
+    { id: 'oms', step: '04', title: 'BẢO HÀNH', sub: 'Tra cứu bảo hành và hóa đơn', img: hw.ecoCardOms, action: () => navigateToPage('tracking') },
+    { id: 'sv-club', step: '05', title: 'GIAO KTX 2 GIỜ', sub: 'KTX Khu A và B', img: hw.swKtxDelivery, action: () => navigateToPage('tracking') },
   ];
 
   return (
@@ -37,7 +37,7 @@ export function RiotEcosystemStrip() {
         <div className="gf-riot-head">
           <h2 id="riot-eco-h" className="gf-riot-h2">Dịch vụ sinh viên</h2>
           <button type="button" className="gf-riot-all-btn" onClick={() => navigateToPage('ecosystem')}>
-            KHÁM PHÁ HỆ SINH THÁI
+            XEM CHI TIẾT
           </button>
         </div>
       </div>
@@ -91,7 +91,7 @@ export function RiotStudentSplit() {
             </div>
             <div className="gf-riot-stat-box">
               <strong>2 giờ</strong>
-              <span>Giao hỏa tốc KTX ĐHQG</span>
+              <span>Giao đến KTX ĐHQG</span>
             </div>
           </div>
 
@@ -103,7 +103,7 @@ export function RiotStudentSplit() {
         <div className="gf-riot-split-media" aria-hidden="true">
           <img
             src={VIBE_PORTFOLIO_CARDS.hardware.riotSplitStatue}
-            alt="Khối phần cứng Custom PC và Laptop RTX tại GearForge Studio ĐHQG"
+            alt="PC và laptop GearForge"
             draggable={false}
           />
         </div>

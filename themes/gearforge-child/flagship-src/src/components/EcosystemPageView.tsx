@@ -38,14 +38,14 @@ export function EcosystemPageView() {
         <img
           key={activeMajor.id}
           src={activeMajor.heroImg}
-          alt={`Cấu hình chuẩn ngành ${activeMajor.label}`}
+          alt={`Cấu hình gợi ý cho ngành ${activeMajor.label}`}
           className="gf-eco-hero-media is-switching"
         />
         <div className="gf-eco-hero-scrim" aria-hidden="true" />
 
         <div className="tc-wrap gf-eco-hero-center">
           <span className="gf-eco-hero-kicker">
-            TIÊU CHUẨN ĐHQG-HCM · <span style={{ whiteSpace: 'nowrap' }}>{activeMajor.label.toUpperCase()}</span>
+            GỢI Ý THEO NGÀNH · <span style={{ whiteSpace: 'nowrap' }}>{activeMajor.label.toUpperCase()}</span>
           </span>
           <h1>{activeMajor.heroHeadline}</h1>
           <p className="gf-eco-hero-lead">{activeMajor.heroLead}</p>
@@ -111,8 +111,8 @@ export function EcosystemPageView() {
       </div>
 
       <SubpageHoverBand
-        kicker="QUY TRÌNH LAB-TO-DORM 4 CHẶNG"
-        heading="Lộ Trình Chuẩn Bị Máy"
+        kicker="4 BƯỚC CHUẨN BỊ MÁY"
+        heading="Từ tư vấn đến khi nhận máy"
         items={ECO_HOVER_STEPS}
       />
 
@@ -121,17 +121,17 @@ export function EcosystemPageView() {
       </div>
 
       <SubpageMediaBand
-        kicker="KIỂM ĐỊNH PHÒNG LAB ĐHQG"
-        heading="Stress-Test GPU & Nhiệt Độ Trước Xuất Kho"
-        desc="Mọi máy AI/Đồ họa đều chạy benchmark liên tục 30 phút bằng FurMark & Cinebench trong phòng Lab trước khi kỹ thuật viên đi giao tận KTX."
+        kicker="KIỂM TRA TRƯỚC KHI GIAO"
+        heading="Chạy thử tải nặng trước khi xuất kho"
+        desc="Laptop gaming và PC đồ họa được chạy FurMark và Cinebench trong 30 phút trước khi giao."
         videoSrc={VIBE_VIDEOS.labPc}
         posterSrc={VIBE_VIDEOS.posterLab}
         facts={[
-          { label: 'Thời gian test tải nặng', value: '30 phút GPU + CPU đồng thời' },
-          { label: 'Ngưỡng nhiệt độ xuất kho', value: 'Dưới 82°C buồng hơi ổn định' },
-          { label: 'Cam kết lỗi đầu tiên', value: 'Đổi máy mới trong 15 ngày' },
+          { label: 'Thời gian chạy thử', value: '30 phút, cả CPU và GPU' },
+          { label: 'Nhiệt độ cho phép', value: 'Dưới 82°C' },
+          { label: 'Nếu có lỗi phần cứng', value: 'Đổi máy mới trong 15 ngày' },
         ]}
-        ctaLabel="Lọc máy cấu hình cao tại Kho"
+        ctaLabel="Xem máy cấu hình cao"
         onCta={() => navigateToPage('shop')}
       />
 

@@ -13,7 +13,7 @@ export function OmsRmaList({ entries }: { entries: RmaEntry[] }) {
   return (
     <div style={{ display: 'grid', gap: 6, marginTop: 4 }}>
       <span style={{ fontSize: 12, fontWeight: 700, color: '#27272A' }}>
-        Lịch sử Bảo hành / Đổi trả (RMA):
+        Yêu cầu bảo hành, đổi trả đã gửi:
       </span>
       {entries.map((r) => (
         <div

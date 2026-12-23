@@ -41,12 +41,12 @@ export function EkycUploadField({ id, name, label, btnLabel, file, onChange }: E
       {previewUrl && (
         <div className="gf-ekyc-preview">
           <img src={previewUrl} alt={`Xem trước ${label}`} />
-          <span>Đã nạp ảnh ({Math.max(1, Math.round((file?.size || 0) / 1024))} KB)</span>
+          <span>Đã chọn ảnh ({Math.max(1, Math.round((file?.size || 0) / 1024))} KB)</span>
         </div>
       )}
       {!previewUrl && file && (
         <div className="gf-ekyc-preview is-pdf">
-          <span>Tài liệu PDF sẵn sàng ({Math.max(1, Math.round(file.size / 1024))} KB)</span>
+          <span>Đã chọn tệp PDF ({Math.max(1, Math.round(file.size / 1024))} KB)</span>
         </div>
       )}
     </div>

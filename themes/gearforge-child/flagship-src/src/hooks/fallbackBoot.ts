@@ -158,7 +158,7 @@ export function calcFallbackInstallment(price: number, downPct: number, months: 
 
 export function recalcLocalCart(items: CartState['items'], prev: CartState): CartState {
   const subtotal = items.reduce((s, it) => s + it.lineTotal, 0);
-  const discount = prev.coupons.includes('BACKTOSCHOOL') ? Math.round(subtotal * 0.05) : prev.discount;
+  const discount = prev.coupons.includes('BACKTOSCHOOL') && subtotal >= 10_000_000 ? 500_000 : prev.coupons.includes('BACKTOSCHOOL') ? 0 : prev.discount;
   return { ...prev, items, count: items.reduce((s, it) => s + it.qty, 0), subtotal, discount, total: Math.max(0, subtotal - discount) };
 }
 

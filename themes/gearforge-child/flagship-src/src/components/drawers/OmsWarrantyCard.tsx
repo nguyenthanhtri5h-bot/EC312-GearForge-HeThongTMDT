@@ -6,7 +6,10 @@ import { OmsRmaList, type RmaEntry } from './OmsRmaList';
 export function OmsWarrantyCard({ order }: { order: OmsOrder }) {
   const { boot } = useGearForgeStore();
   const serialList = order.serials || [];
-  const firstSn = serialList[0]?.serial_number || `GF-SN-${order.orderId}`;
+  const firstSn = serialList[0]?.serial_number || '';
+
+  const hasSerial = serialList.length > 0;
+  const pdfUrl = order.invoiceUrl?.includes('gf_download_invoice_pdf') ? order.invoiceUrl : '';
 
   const [serialNumber, setSerialNumber] = useState(firstSn);
   const [requestType, setRequestType] = useState<'WARRANTY' | 'EXCHANGE' | 'RETURN'>('WARRANTY');
@@ -43,12 +46,12 @@ export function OmsWarrantyCard({ order }: { order: OmsOrder }) {
 
   const handleWarrantySubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!serialNumber.trim() || !reason.trim() || submitting) return;
+    if ((hasSerial && !serialNumber.trim()) || !reason.trim() || submitting) return;
 
     if (!boot.ajaxUrl) {
       setRmaFeedback({
         ok: true,
-        text: `Đã tiếp nhận yêu cầu hỗ trợ cho Serial ${serialNumber.trim()} (Đơn #${order.orderId}).`,
+        text: `Đã tiếp nhận yêu cầu hỗ trợ cho đơn #${order.orderId}.`,
       });
       setReason('');
       return;
@@ -108,21 +111,21 @@ export function OmsWarrantyCard({ order }: { order: OmsOrder }) {
   return (
     <>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>Serial bảo hành:</span>
-        {serialList.length > 0 ? (
+        <span style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>Số serial bảo hành:</span>
+        {hasSerial ? (
           serialList.map((sn) => (
             <button
               key={sn.serial_number}
               type="button"
               className="gf-oms-chip-btn"
               onClick={() => setSerialNumber(sn.serial_number)}
-              title="Chọn số Serial này để gửi bảo hành"
+              title="Chọn số serial này để gửi bảo hành"
             >
               {sn.serial_number}
             </button>
           ))
         ) : (
-          <code className="gf-oms-sn">{firstSn}</code>
+          <span style={{ fontSize: 12.5, color: '#52525B' }}>Chưa gắn, sẽ có khi máy xuất kho</span>
         )}
         <button
           type="button"
@@ -130,29 +133,29 @@ export function OmsWarrantyCard({ order }: { order: OmsOrder }) {
           style={{ marginLeft: 'auto', color: '#D13639', borderBottomColor: '#D13639' }}
           onClick={() => setShowInvoice((v) => !v)}
         >
-          {showInvoice ? 'Ẩn hóa đơn VAT' : 'Xem hóa đơn điện tử'}
+          {showInvoice ? 'Ẩn hóa đơn' : 'Xem hóa đơn'}
         </button>
       </div>
 
       {showInvoice && (
-        <div className="gf-oms-tvan-box" role="region" aria-label="Thông tin hóa đơn điện tử VAT">
+        <div className="gf-oms-tvan-box" role="region" aria-label="Thông tin hóa đơn">
           <div>
-            <strong>Hóa đơn điện tử GTGT</strong> · Đơn <code>#{order.orderId}</code> · MST{' '}
+            <strong>Hóa đơn bán hàng</strong> · Đơn <code>#{order.orderId}</code> · MST{' '}
             <code>0318202607</code>
           </div>
           <div style={{ marginTop: 4 }}>
-            Tổng thanh toán: <strong>{formatVnd(order.total)}</strong> · Serial định danh:{' '}
-            <code>{serialNumber}</code>
+            Tổng thanh toán: <strong>{formatVnd(order.total)}</strong> · Số serial:{' '}
+            {hasSerial ? <code>{serialList.map((sn) => sn.serial_number).join(', ')}</code> : 'chưa gắn'}
           </div>
-          {order.invoiceUrl && (
+          {pdfUrl && (
             <div style={{ marginTop: 6 }}>
               <a
-                href={order.invoiceUrl}
+                href={pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ color: '#D13639', fontWeight: 700, textDecoration: 'underline' }}
               >
-                Mở bản in / Tải PDF Hóa đơn →
+                Mở hóa đơn PDF →
               </a>
             </div>
           )}
@@ -164,7 +167,7 @@ export function OmsWarrantyCard({ order }: { order: OmsOrder }) {
           <label className="gf-oms-rma-field">
             <span className="gf-oms-rma-label">Loại yêu cầu</span>
             <select
-              aria-label="Loại yêu cầu hậu mãi"
+              aria-label="Loại yêu cầu"
               className="gf-oms-rma-control"
               value={requestType}
               onChange={(e) => setRequestType(e.target.value as 'WARRANTY' | 'EXCHANGE' | 'RETURN')}
@@ -175,14 +178,14 @@ export function OmsWarrantyCard({ order }: { order: OmsOrder }) {
             </select>
           </label>
           <label className="gf-oms-rma-field">
-            <span className="gf-oms-rma-label">Mã Serial định danh</span>
+            <span className="gf-oms-rma-label">Số serial</span>
             <input
               type="text"
               className="gf-oms-rma-control is-mono"
               value={serialNumber}
               onChange={(e) => setSerialNumber(e.target.value)}
-              placeholder="VD: SN-GF-E2E-542"
-              required
+              placeholder={hasSerial ? 'VD: SN-GF-E2E-542' : 'Đơn chưa có số serial'}
+              required={hasSerial}
             />
           </label>
         </div>
@@ -193,7 +196,7 @@ export function OmsWarrantyCard({ order }: { order: OmsOrder }) {
             className="gf-oms-rma-control"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="Mô tả ngắn gọn lỗi phần cứng hoặc nhu cầu hỗ trợ..."
+            placeholder="VD: Màn hình chớp khi cắm sạc"
             required
           />
         </label>

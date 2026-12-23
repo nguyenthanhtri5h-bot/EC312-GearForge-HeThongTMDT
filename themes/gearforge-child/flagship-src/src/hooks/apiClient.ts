@@ -50,7 +50,7 @@ export async function apiPostCart(ajaxUrl: string, ajaxNonce: string, body: Reco
   return res.json();
 }
 
-export async function apiPostCompare(ajaxUrl: string, ajaxNonce: string, mode: string, productId = 0): Promise<{ ok: boolean; items?: CompareItem[]; message?: string }> {
+async function sendCompare(ajaxUrl: string, ajaxNonce: string, mode: string, productId = 0): Promise<{ ok: boolean; items?: CompareItem[]; message?: string }> {
   const body = new URLSearchParams({ action: 'gf_compare_action', nonce: ajaxNonce, mode, product_id: String(productId) });
   const res = await fetch(ajaxUrl, {
     method: 'POST',
@@ -84,4 +84,13 @@ export async function apiLookupOms(ajaxUrl: string, orderId: number): Promise<Om
   } catch {
     return null;
   }
+}
+
+// Danh sách so sánh nằm trong cookie: gửi lần lượt để hai lần bấm liền nhau không ghi đè nhau.
+let compareQueue: Promise<unknown> = Promise.resolve();
+
+export function apiPostCompare(...args: Parameters<typeof sendCompare>): ReturnType<typeof sendCompare> {
+  const next = compareQueue.then(() => sendCompare(...args));
+  compareQueue = next.catch(() => undefined);
+  return next;
 }

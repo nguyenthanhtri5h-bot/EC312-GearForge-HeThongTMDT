@@ -177,7 +177,7 @@ class GF_Serial_Manager {
         foreach (['shop_order', 'woocommerce_page_wc-orders'] as $screen) {
             add_meta_box(
                 'gf_serial_metabox',
-                'GearForge: Gán Serial Number (S/N) & Hóa đơn PDF T-VAN',
+                'GearForge: Gắn số serial & hóa đơn PDF',
                 [self::class, 'render_serial_metabox'],
                 $screen,
                 'normal',
@@ -199,9 +199,9 @@ class GF_Serial_Manager {
             : wp_nonce_url(admin_url("admin-post.php?action=gf_download_invoice_pdf&order_id={$order_id}"), "gf_pdf_{$order_id}");
         $nonce    = wp_create_nonce('gf_assign_serial_' . $order_id);
 
-        echo '<p><strong>Danh sách Serial Number đã gắn:</strong></p>';
+        echo '<p><strong>Số serial đã gắn:</strong></p>';
         if (empty($serials)) {
-            echo '<p style="color:#d9534f;">Chưa có mã S/N nào được gắn cho đơn hàng này.</p>';
+            echo '<p style="color:#d9534f;">Đơn hàng này chưa gắn số serial.</p>';
         } else {
             echo '<ul>';
             foreach ($serials as $s) {
@@ -219,7 +219,7 @@ class GF_Serial_Manager {
         echo '</select>';
         echo '<input type="text" id="gf_serial_input" placeholder="Nhập S/N (VD: SN-GF-2026-001)" />';
         echo '<button type="button" id="gf_assign_serial_btn" class="button button-primary">Gắn S/N</button>';
-        echo '<a class="button" href="' . esc_url($pdf_url) . '" target="_blank">Xuất Hóa đơn PDF (T-VAN)</a>';
+        echo '<a class="button" href="' . esc_url($pdf_url) . '" target="_blank">Xuất hóa đơn PDF</a>';
         echo '</div>';
         echo '<p id="gf_serial_inline_err" style="color:#d63638;display:none;margin:6px 0 0;"></p>';
         ?>

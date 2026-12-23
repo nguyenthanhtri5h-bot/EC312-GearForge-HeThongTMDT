@@ -7,12 +7,12 @@ import { SubpageMediaBand } from './subpages/SubpageMediaBand';
 import '../styles/tracking-page.css';
 
 const OMS_SLA_FACTS = [
-  { key: 'Giao nội khu ĐHQG-HCM', val: 'Trong 2 giờ · KTX Khu A & Khu B' },
-  { key: 'Kích hoạt bảo hành điện tử', val: 'Tự động theo Serial / Số hóa đơn VAT' },
-  { key: 'Đối soát trả góp 0% .edu.vn', val: 'Kỳ hạn 3 tháng · Không giữ giấy tờ gốc' },
-  { key: 'Thời gian hỗ trợ RMA', val: 'Tiếp nhận 24/7 · Trực kỹ thuật 08:00–22:00' },
-  { key: 'Xuất hóa đơn điện tử', val: 'T-VAN PDF gửi ngay sau bàn giao máy' },
-  { key: 'Hotline kỹ thuật ĐHQG', val: '1900 6868 07 · support@gearforge.vn' },
+  { key: 'Giao tại Làng Đại học', val: 'Trong 2 giờ, KTX Khu A và B' },
+  { key: 'Bảo hành', val: 'Theo số serial gắn với đơn hàng' },
+  { key: 'Trả góp 0%', val: 'Kỳ hạn 3 tháng, không giữ giấy tờ gốc' },
+  { key: 'Yêu cầu đổi trả, bảo hành', val: 'Gửi trực tuyến mọi lúc, xử lý 08:00–22:00' },
+  { key: 'Hóa đơn', val: 'Tải PDF ngay trên trang này' },
+  { key: 'Hotline', val: '1900 6868 07 · support@gearforge.vn' },
 ];
 
 function getOrderIdFromUrl(): number {
@@ -42,15 +42,15 @@ export function OmsTrackingPageView() {
   return (
     <main className="tc oms-track-page" id="tc-tracking">
       <RiotSubpageHero
-        crumbLabel="Trang chủ / Tra cứu đơn hàng & Bảo hành"
-        kicker="Hệ thống OMS · Hóa đơn VAT · Bảo hành Serial"
+        crumbLabel="Trang chủ / Tra cứu đơn hàng"
+        kicker="Đơn hàng · Hóa đơn · Bảo hành"
         title={
           <>
-            Tra Cứu <span style={{ whiteSpace: 'nowrap' }}>Đơn Hàng</span> &amp;{' '}
-            <span style={{ whiteSpace: 'nowrap' }}>Bảo Hành</span>
+            Tra cứu <span style={{ whiteSpace: 'nowrap' }}>đơn hàng</span> và{' '}
+            <span style={{ whiteSpace: 'nowrap' }}>bảo hành</span>
           </>
         }
-        sub="Nhập mã đơn hàng để theo dõi 7 bước giao hỏa tốc nội khu ĐHQG-HCM, kiểm tra đối soát thanh toán 3DS, tải hóa đơn điện tử và gửi yêu cầu bảo hành / đổi trả."
+        sub="Nhập mã đơn để xem tiến độ 7 bước, tải hóa đơn hoặc gửi yêu cầu bảo hành, đổi trả."
       />
 
       <section className="oms-track-body">
@@ -60,9 +60,9 @@ export function OmsTrackingPageView() {
           </div>
 
           <section className="oms-sla-block" aria-labelledby="oms-sla-heading">
-            <p className="oms-sla-kicker">TIÊU CHUẨN HẬU MÃI SINH VIÊN</p>
+            <p className="oms-sla-kicker">SAU KHI MUA HÀNG</p>
             <h2 id="oms-sla-heading" className="oms-sla-heading">
-              Sơ lược quy chuẩn vận hành &amp; bảo hành ĐHQG-HCM
+              Giao hàng, hóa đơn và bảo hành
             </h2>
             <div className="oms-sla-grid">
               {OMS_SLA_FACTS.map((item) => (
@@ -84,7 +84,7 @@ export function OmsTrackingPageView() {
         posterSrc={TRACKING_MEDIA_DATA.posterSrc}
         verticalReel
         facts={TRACKING_MEDIA_DATA.facts}
-        ctaLabel="Xem góc máy sinh viên ĐHQG"
+        ctaLabel="Xem góc máy sinh viên"
         onCta={() => navigateToPage('gallery')}
       />
     </main>

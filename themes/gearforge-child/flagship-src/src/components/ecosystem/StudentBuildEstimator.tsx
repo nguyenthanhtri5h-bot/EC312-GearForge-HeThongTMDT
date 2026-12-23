@@ -61,8 +61,8 @@ export function StudentBuildEstimator() {
     <section className="gf-est-workbench" aria-labelledby="gf-est-title">
       <div className="gf-est-workbench__left">
         <div className="gf-est-head">
-          <span className="gf-est-kicker">CÔNG CỤ DỰ TOÁN · ĐHQG-HCM</span>
-          <h2 id="gf-est-title">4 Bước Chọn Máy &amp; Tính Trả Góp</h2>
+          <span className="gf-est-kicker">ƯỚC TÍNH NGÂN SÁCH</span>
+          <h2 id="gf-est-title">Chọn máy và tính trả góp</h2>
         </div>
 
         <div className="gf-est-step">
@@ -102,7 +102,7 @@ export function StudentBuildEstimator() {
           />
           {invalidBudget && (
             <p className="gf-est-warn">
-              Ngành {major.label} khuyến nghị từ {formatVnd(major.minBudget)} để chạy mượt đồ án.
+              Ngành {major.label} nên có ngân sách từ {formatVnd(major.minBudget)}.
             </p>
           )}
         </div>
@@ -124,7 +124,7 @@ export function StudentBuildEstimator() {
         <div className="gf-est-step">
           <div className="gf-est-step-row">
             <span className="gf-est-num">04</span>
-            <strong>Kỳ hạn góp (.edu.vn)</strong>
+            <strong>Kỳ hạn góp</strong>
           </div>
           <div className="gf-est-pills">
             {[3, 6, 12].map((m) => (
@@ -141,17 +141,17 @@ export function StudentBuildEstimator() {
           <span className="gf-hud-kicker">GỢI Ý CẤU HÌNH ({major.label.toUpperCase()})</span>
           <h3 className="gf-hud-target">{major.gpuTarget}</h3>
           <p className="gf-hud-note">
-            Trả trước {downPct}% qua hồ sơ sinh viên, duyệt trực tuyến trong giờ hành chính và giao tận phòng KTX.
+            Trả trước {downPct}%. Hồ sơ được duyệt trong giờ hành chính.
           </p>
         </div>
 
         <div className="gf-hud-stats">
           <div className="gf-hud-stat">
-            <span>FPS Đồ họa/Game</span>
+            <span>FPS ước tính</span>
             <strong>~{estFps} FPS</strong>
           </div>
           <div className="gf-hud-stat">
-            <span>Pin học tập</span>
+            <span>Pin ước tính</span>
             <strong>{estBattery} giờ</strong>
           </div>
           <div className="gf-hud-stat">

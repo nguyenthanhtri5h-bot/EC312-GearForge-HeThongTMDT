@@ -755,7 +755,7 @@ final class GF_AI_Chatbot {
                 'reply'            => $raw_text,
                 'recommended_ids'  => [],
                 'suggested_action' => 'none',
-                'follow_ups'       => ['Xem kho 590+ máy', 'Tính trả góp 0%'],
+                'follow_ups'       => ['Xem sản phẩm', 'Tính trả góp 0%'],
                 'interaction_id'   => (string) ($res['id'] ?? ''),
             ];
         }
@@ -823,7 +823,7 @@ final class GF_AI_Chatbot {
     private static function build_local_fallback_response(string $message, array $candidates, string $reason, bool $needs_key): array {
         $lower = function_exists('mb_strtolower') ? mb_strtolower($message, 'UTF-8') : strtolower($message);
         $note  = $reason === 'quota'
-            ? "\n\n_(Hệ thống AI đang bận, hiển thị gợi ý nhanh từ kho 590+ sản phẩm.)_"
+            ? "\n\n_(Trợ lý AI đang bận. Đây là gợi ý nhanh từ danh mục sản phẩm.)_"
             : '';
 
         if (preg_match('/(trả góp|lãi suất|\.edu\.vn|backtoschool|đổi trả|bảo hành|15 ngày|oms|đơn hàng|serial)/u', $lower)) {
@@ -832,16 +832,16 @@ final class GF_AI_Chatbot {
                 $action = 'oms';
             }
             $reply = implode("\n", [
-                '**Chính sách GearForge ĐHQG-HCM:**',
-                '- **Trả góp sinh viên (đơn ≥ 3.000.000đ):** Trả trước 20/30/50%, kỳ hạn **3 tháng (0% lãi)**, 6 tháng (1.2%/th), 12 tháng (1.5%/th). **Duyệt 2 lớp tuần tự** (L1: CCCD & Thẻ SV → L2: SĐT & Email `.edu.vn`), mã hóa **AES-256-CBC** ngoài webroot theo NĐ 13/2023.',
-                '- **Đổi trả & Bảo hành:** Đổi trả **15 ngày**, bảo hành điện tử & **RMA** theo Serial Number (S/N) qua OMS 7 chặng (`/tra-cuu-don-hang/`), xuất Hóa đơn PDF chuẩn T-VAN.',
-                '- **Ưu đãi & Giao hàng:** Mã `BACKTOSCHOOL` giảm **500.000đ** cho đơn từ **10.000.000đ**; giao hỏa tốc **2h** KTX Khu A/B & các trường ĐHQG-HCM.' . $note,
+                '**Chính sách GearForge:**',
+                '- **Trả góp sinh viên (đơn ≥ 3.000.000đ):** Trả trước 20/30/50%, kỳ hạn **3 tháng (0% lãi)**, 6 tháng (1,2%/tháng), 12 tháng (1,5%/tháng). Hồ sơ được **duyệt 2 lớp**: kiểm tra giấy tờ, rồi xác nhận SĐT và email `.edu.vn`. Ảnh giấy tờ được mã hóa.',
+                '- **Đổi trả & Bảo hành:** Đổi trả trong **15 ngày**, bảo hành theo số serial. Gửi yêu cầu và tải hóa đơn PDF tại `/tra-cuu-don-hang/`.',
+                '- **Ưu đãi & Giao hàng:** Mã `BACKTOSCHOOL` giảm **500.000đ** cho đơn từ **10.000.000đ**; giao KTX Khu A, B trong **2 giờ**.' . $note,
             ]);
             return [
                 'reply'           => $reply,
                 'products'        => [],
                 'suggestedAction' => $action,
-                'followUps'       => ['Gợi ý Laptop AI dưới 25tr', 'Build PC RTX 4060', 'Tra cứu đơn OMS'],
+                'followUps'       => ['Laptop dưới 25 triệu', 'Build PC RTX 4060', 'Tra cứu đơn'],
                 'interactionId'   => '',
                 'mode'            => 'fallback',
                 'model'           => self::get_model(),
@@ -852,10 +852,10 @@ final class GF_AI_Chatbot {
         $top = array_slice($candidates, 0, 3);
         if (empty($top)) {
             return [
-                'reply'           => 'Mình chưa tìm thấy mẫu khớp chính xác yêu cầu. Bạn thử mở Kho 590+ sản phẩm để lọc nhanh theo GPU, CPU và ngân sách nhé!' . $note,
+                'reply'           => 'Mình chưa tìm thấy mẫu khớp chính xác yêu cầu. Bạn thử mở trang sản phẩm để lọc theo GPU, CPU và ngân sách nhé!' . $note,
                 'products'        => [],
                 'suggestedAction' => 'shop',
-                'followUps'       => ['Laptop RTX 4060', 'Tính trả góp 0% .edu.vn'],
+                'followUps'       => ['Laptop RTX 4060', 'Tính trả góp'],
                 'interactionId'   => '',
                 'mode'            => 'fallback',
                 'model'           => self::get_model(),
@@ -869,7 +869,7 @@ final class GF_AI_Chatbot {
             return sprintf('- **%s** — %s (0%%/3th: %s)', (string) ($p['name'] ?? ''), $price, $m3);
         }, $top);
 
-        $reply = "**Gợi ý cấu hình sẵn kho GearForge phù hợp với bạn:**\n"
+        $reply = "**Sản phẩm phù hợp với bạn:**\n"
             . implode("\n", $bullets)
             . "\n\nBạn có thể bấm **Xem nhanh**, **+ Giỏ** hoặc tính **Trả góp 0%** trực tiếp bên dưới."
             . $note;
@@ -878,7 +878,7 @@ final class GF_AI_Chatbot {
             'reply'           => $reply,
             'products'        => $top,
             'suggestedAction' => 'shop',
-            'followUps'       => ['So sánh các mẫu này', 'Tính trả góp 0% .edu.vn', 'Chính sách đổi trả 15 ngày'],
+            'followUps'       => ['So sánh các mẫu này', 'Tính trả góp', 'Chính sách đổi trả 15 ngày'],
             'interactionId'   => '',
             'mode'            => 'fallback',
             'model'           => self::get_model(),

@@ -59,7 +59,7 @@ export function RiotFeaturedShelf() {
       <div className="gf-riot-wrap">
         <div className="gf-home-shelf-head">
           <div>
-            <span className="gf-home-shelf-kicker">SẴN KHO ĐHQG-HCM · GIAO KTX 2 GIỜ</span>
+            <span className="gf-home-shelf-kicker">CÒN HÀNG · GIAO KTX TRONG 2 GIỜ</span>
             <h2 id="gf-home-shelf-h" className="gf-home-shelf-h2">
               Sản phẩm nổi bật
             </h2>
@@ -96,7 +96,7 @@ export function RiotFeaturedShelf() {
             className="gf-home-shelf-cta"
             onClick={() => navigateToPage('shop', { category: activeTab, page: 1 })}
           >
-            {`Xem toàn bộ ${totalProducts || boot.totalProducts || 590} sản phẩm`}
+            {`Xem tất cả ${totalProducts || boot.totalProducts || 590} sản phẩm`}
           </button>
         </div>
       </div>

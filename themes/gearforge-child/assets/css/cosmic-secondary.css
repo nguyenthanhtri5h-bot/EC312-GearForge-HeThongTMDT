@@ -1057,3 +1057,6 @@ body.gf-cosmic-secondary .gf-sec-ft-top:hover,
 @media (max-width: 840px) {
   .gf-sec-ft-bar { flex-direction: column; align-items: flex-start; }
 }
+
+/* Bỏ dải trắng giữa menu và tiêu đề trang. */
+body.page #main .ct-container-full { padding-top: 0 !important; }

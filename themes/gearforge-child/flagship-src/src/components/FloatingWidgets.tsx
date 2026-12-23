@@ -107,9 +107,9 @@ export function FloatingWidgets() {
         {
           id: `e-${Date.now()}`,
           from: 'bot',
-          text: `${errText} Bạn có thể thử lại hoặc mở thẳng kho sản phẩm bên dưới.`,
+          text: `${errText} Bạn có thể thử lại hoặc mở danh sách sản phẩm bên dưới.`,
           suggestedAction: 'shop',
-          followUps: ['Thử tìm Laptop RTX 4060', 'Tính trả góp 0% .edu.vn'],
+          followUps: ['Thử tìm Laptop RTX 4060', 'Tính trả góp'],
         },
       ]);
     } finally {
@@ -117,7 +117,7 @@ export function FloatingWidgets() {
     }
   };
 
-  const statusLabel = aiMode === 'fallback' ? 'Trợ lý kho 590+ máy' : 'Trực tuyến · Tư vấn 24/7';
+  const statusLabel = aiMode === 'fallback' ? 'Gợi ý từ danh mục sản phẩm' : 'Đang trực tuyến';
 
   return (
     <>
@@ -152,7 +152,7 @@ export function FloatingWidgets() {
           </div>
 
           <div className="mc-subheader">
-            <span>Hỗ trợ sinh viên ĐHQG-HCM · Trả góp 0%</span>
+            <span>Tư vấn chọn máy và trả góp</span>
             <button type="button" onClick={() => { setChatOpen(false); navigateToPage('ecosystem'); }}>
               Chọn theo ngành →
             </button>
@@ -173,8 +173,8 @@ export function FloatingWidgets() {
           <div className="mc-composer">
             <input
               type="text"
-              aria-label="Nhập câu hỏi hoặc nhu cầu cấu hình"
-              placeholder="Hỏi cấu hình, ngân sách 25tr, trả góp..."
+              aria-label="Nhập câu hỏi"
+              placeholder="VD: Laptop dưới 25 triệu để học lập trình"
               value={input}
               disabled={loading}
               onChange={(e) => setInput(e.target.value)}

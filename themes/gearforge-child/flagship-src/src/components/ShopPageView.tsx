@@ -82,7 +82,7 @@ export function ShopPageView() {
       />
 
       <SubpageCardsBand
-        kicker="CHỌN NHANH THEO NHÓM NGÀNH ĐHQG"
+        kicker="GỢI Ý THEO NHU CẦU"
         heading="Chọn máy theo ngành học"
         cards={SHOP_BRANCH_CARDS.map((b) => ({
           id: b.id,

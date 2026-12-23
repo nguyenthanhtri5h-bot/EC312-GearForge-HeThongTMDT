@@ -131,7 +131,7 @@ export function CartCheckoutDrawer() {
                 className="gf-mini-pill is-active"
                 onClick={() => void submitCoupon('BACKTOSCHOOL')}
               >
-                Dùng mã BACKTOSCHOOL (-5%)
+                Dùng mã BACKTOSCHOOL
               </button>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>

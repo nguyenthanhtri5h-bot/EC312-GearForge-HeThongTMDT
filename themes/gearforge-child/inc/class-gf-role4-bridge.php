@@ -28,29 +28,27 @@ final class GF_Role4_Bridge {
      * Find an existing unpaid draft order for the same user + product so retry attempts
      * stay idempotent instead of accumulating orphan pending orders.
      */
-    private static function find_reusable_draft_order(int $user_id, int $product_id): ?WC_Order {
+    private static function find_reusable_draft_order(int $user_id, int $product_id, int $qty): ?WC_Order {
         if (!function_exists('wc_get_orders')) {
             return null;
         }
         $candidates = wc_get_orders([
             'customer_id' => $user_id,
             'status'      => ['pending'],
-            'limit'       => 10,
+            'limit'       => 50,
             'orderby'     => 'date',
             'order'       => 'DESC',
-            'meta_query'  => [
-                ['key' => '_gf_installment_draft', 'value' => '1', 'compare' => '='],
-            ],
         ]);
         foreach ($candidates as $candidate) {
-            if (!$candidate instanceof WC_Order) {
+            // Kiểm tra trực tiếp trên đơn: wc_get_orders() bỏ qua meta_query khi HPOS tắt.
+            if (!$candidate instanceof WC_Order || (string) $candidate->get_meta('_gf_installment_draft') !== '1') {
                 continue;
             }
             if (class_exists('GF_Installment_Review') && GF_Installment_Review::get_application_by_order($candidate->get_id())) {
                 continue;
             }
             foreach ($candidate->get_items() as $item) {
-                if ($item instanceof WC_Order_Item_Product && (int) $item->get_product_id() === $product_id) {
+                if ($item instanceof WC_Order_Item_Product && (int) $item->get_product_id() === $product_id && (int) $item->get_quantity() === $qty) {
                     return $candidate;
                 }
             }
@@ -104,7 +102,7 @@ final class GF_Role4_Bridge {
         }
 
         try {
-            $reusable = self::find_reusable_draft_order($user_id, $product_id);
+            $reusable = self::find_reusable_draft_order($user_id, $product_id, $qty);
             if ($reusable instanceof WC_Order) {
                 $reusable->calculate_totals();
                 $reusable->save();
