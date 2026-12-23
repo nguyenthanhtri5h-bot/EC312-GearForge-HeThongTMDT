@@ -39,6 +39,8 @@
 
 ## MỤC 3.4.2: BIỂU ĐỒ LỚP CHI TIẾT PHÂN HỆ BACKEND (`gearforge-core` – Phần Role 4)
 
+> **Ghi chú phạm vi:** Sơ đồ thể hiện đủ **14 lớp/module GF_\*** thuộc nhánh `role4-backend-payment` (13 class PHP + module bootstrap `GF_Core`). Trên nhánh tích hợp `integrate/riot-xgear-h1` còn có thêm 4 lớp mở rộng từ Role 1/2/3 (`GF_Compare_Specs`, `GF_RBAC`, `GF_Fraud_Guard`, `GF_Gateway_Sandbox_WC`) nằm ngoài phạm vi chi tiết Role 4.
+
 *(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/ClassDiagram_Backend_Role4.drawio`)*
 
 ![Hình 3.2: Biểu đồ Lớp Chi tiết Phân hệ Backend gearforge-core Role 4](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/ClassDiagram_Backend_Role4.png)
@@ -75,12 +77,12 @@
 
 ### 4.2.1. Mô hình Thực thể Kết hợp (ERD)
 
-Hệ thống áp dụng kiến trúc **mở rộng không xâm lấn (Non-intrusive Extension)** trên nền tảng WordPress / WooCommerce (tương thích chuẩn **HPOS – High-Performance Order Storage**). Thay vì sửa đổi cấu trúc bảng lõi của WooCommerce (`wp_users`, `wp_posts`, `wp_wc_orders`, `wp_wc_order_items`), plugin `gearforge-core` bổ sung **5 bảng quan hệ `wp_gf_*`** liên kết chặt chẽ qua các khóa ngoại (`order_id`, `user_id`, `product_id`, `order_item_id`, `plan_id`):
+Hệ thống áp dụng kiến trúc **mở rộng không xâm lấn (Non-intrusive Extension)** trên nền tảng WordPress / WooCommerce (tương thích chuẩn **HPOS – High-Performance Order Storage**). Thay vì sửa đổi cấu trúc bảng lõi của WooCommerce (`wp_users`, `wp_posts`, `wp_wc_orders`, `wp_woocommerce_order_items`), plugin `gearforge-core` bổ sung **5 bảng quan hệ `wp_gf_*`** liên kết chặt chẽ qua các khóa ngoại (`order_id`, `user_id`, `product_id`, `order_item_id`, `plan_id`):
 
 - `wp_users` (`1`) — (`0..N`) `wp_gf_installment_applications`: Một sinh viên có thể nộp nhiều hồ sơ trả góp (qua các đơn hàng khác nhau).
 - `wp_gf_installment_plans` (`1`) — (`0..N`) `wp_gf_installment_applications`: Một gói kỳ hạn áp dụng cho nhiều hồ sơ trả góp.
 - `wp_wc_orders` (`1`) — (`0..1`) `wp_gf_installment_applications`: Mỗi đơn hàng trả góp gắn với tối đa một hồ sơ trả góp sinh viên.
-- `wp_wc_orders` (`1`) — (`0..N`) `wp_gf_order_serials` và `wp_wc_order_items` (`1`) — (`0..N`) `wp_gf_order_serials`: Một đơn hàng gồm nhiều dòng sản phẩm, mỗi máy xuất kho bắt buộc có bản ghi `serial_number` riêng biệt.
+- `wp_wc_orders` (`1`) — (`0..N`) `wp_gf_order_serials` và `wp_woocommerce_order_items` (`1`) — (`0..N`) `wp_gf_order_serials`: Một đơn hàng gồm nhiều dòng sản phẩm, mỗi máy xuất kho bắt buộc có bản ghi `serial_number` riêng biệt.
 - `wp_users` (`1`) — (`0..N`) `wp_gf_fraud_blacklist`: Ghi nhận quản trị viên (`StoreAdmin` / `InstallmentReviewer`) đã tạo quy tắc chặn gian lận.
 - `wp_wc_orders` (`1`) — (`0..N`) `wp_gf_rma_requests` và `wp_users` (`1`) — (`0..N`) `wp_gf_rma_requests`: Lưu yêu cầu đổi trả / bảo hành (RMA) gắn với đơn hàng và `serial_number` thiết bị.
 
@@ -148,7 +150,7 @@ Lưu thông tin định danh đã mã hóa, kết quả tính toán khoản góp
 | :--- | :--- | :--- | :--- | :--- |
 | `serial_id` | `BIGINT UNSIGNED` | `PK`, `AUTO_INCREMENT` | — | Mã bản ghi Serial Number. |
 | `order_id` | `BIGINT UNSIGNED` | `NOT NULL`, `INDEX (idx_gf_serial_order_item)` | — | Mã đơn hàng (`wp_wc_orders.id`). |
-| `order_item_id` | `BIGINT UNSIGNED` | `NOT NULL`, `INDEX (idx_gf_serial_order_item)` | — | Mã dòng sản phẩm trong đơn (`wp_wc_order_items.order_item_id`). |
+| `order_item_id` | `BIGINT UNSIGNED` | `NOT NULL`, `INDEX (idx_gf_serial_order_item)` | — | Mã dòng sản phẩm trong đơn (`wp_woocommerce_order_items.order_item_id`). |
 | `product_id` | `BIGINT UNSIGNED` | `NOT NULL` | — | Mã sản phẩm (`wp_posts.ID`). |
 | `serial_number` | `VARCHAR(100)` | `NOT NULL`, `UNIQUE KEY (uk_gf_serial_number)` | — | Mã Serial Number / Service Tag duy nhất toàn hệ thống. |
 | `warranty_months` | `SMALLINT UNSIGNED` | `NOT NULL` | `12` | Thời hạn bảo hành tính theo tháng (mặc định `12` hoặc `24`). |
