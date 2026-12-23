@@ -671,7 +671,7 @@ final class GF_AI_Chatbot {
             '- Trả góp sinh viên ĐHQG-HCM (tại /tra-gop/, đơn từ 3.000.000đ): trả trước 20%/30%/50%; kỳ hạn 3 tháng (0% lãi suất), 6 tháng (1.2%/tháng), 12 tháng (1.5%/tháng). Quy trình DUYỆT 2 LỚP TUẦN TỰ (KHÔNG duyệt tự động): Lớp 1 kiểm tra ảnh CCCD & Thẻ SV → Lớp 2 xác thực SĐT & Email .edu.vn. Hồ sơ CCCD & Thẻ SV bắt buộc tick Consent Nghị định 13/2023/NĐ-CP và được mã hóa AES-256-CBC lưu ngoài webroot (/var/lib/gf-vault).',
             '- Mã giảm giá sinh viên: BACKTOSCHOOL giảm thẳng 500.000đ cho đơn từ 10.000.000đ (KHÔNG phải giảm 5%).',
             '- Thanh toán trực tuyến: COD (giao KTX 2h), GearForge Sandbox 3DS (mô phỏng VNPay/MoMo/Fundiin) và VNPay Sandbox 2.1.0 (HMAC-SHA512 IPN) trên WooCommerce Blocks Checkout.',
-            '- Giao hàng & Hậu mãi: Giao siêu tốc 2h tới KTX Khu A, KTX Khu B và các trường ĐHQG-HCM (UIT, HCMUT, HCMUS, UEL, USSH, IU). Theo dõi tiến độ OMS 7 chặng tại /tra-cuu-don-hang/. Laptop/PC bắt buộc gắn Serial Number (S/N) trước khi hoàn tất giao hàng (miễn S/N với Gear/Linh kiện nhỏ); xuất Hóa đơn điện tử PDF chuẩn T-VAN; hỗ trợ đổi trả 7 ngày và Bảo hành / RMA điện tử theo S/N.',
+            '- Giao hàng & Hậu mãi: Giao siêu tốc 2h tới KTX Khu A, KTX Khu B và các trường ĐHQG-HCM (UIT, HCMUT, HCMUS, UEL, USSH, IU). Theo dõi tiến độ OMS 7 chặng tại /tra-cuu-don-hang/. Laptop/PC bắt buộc gắn Serial Number (S/N) trước khi hoàn tất giao hàng (miễn S/N với Gear/Linh kiện nhỏ); xuất Hóa đơn điện tử PDF chuẩn T-VAN; hỗ trợ đổi trả 15 ngày và Bảo hành / RMA điện tử theo S/N.',
             'Gợi ý chọn máy theo ngành ĐHQG-HCM: UIT/CNTT/AI ưu tiên RTX 4050–4060 RAM 16GB+; HCMUT/Cơ khí/CAD ưu tiên RTX + CPU đa nhân hoặc PC Đồ họa; UEL/USSH/Văn phòng ưu tiên Ultrabook/MacBook mỏng nhẹ pin lâu.',
             'Quy tắc trả lời BẮT BUỘC:',
             '1. Trả lời tiếng Việt tự nhiên, súc tích (tối đa ~150 từ), dùng gạch đầu dòng rõ ràng. Không tự xưng là Gemini hay Google.',
@@ -834,7 +834,7 @@ final class GF_AI_Chatbot {
             $reply = implode("\n", [
                 '**Chính sách GearForge ĐHQG-HCM:**',
                 '- **Trả góp sinh viên (đơn ≥ 3.000.000đ):** Trả trước 20/30/50%, kỳ hạn **3 tháng (0% lãi)**, 6 tháng (1.2%/th), 12 tháng (1.5%/th). **Duyệt 2 lớp tuần tự** (L1: CCCD & Thẻ SV → L2: SĐT & Email `.edu.vn`), mã hóa **AES-256-CBC** ngoài webroot theo NĐ 13/2023.',
-                '- **Đổi trả & Bảo hành:** Đổi trả **7 ngày**, bảo hành điện tử & **RMA** theo Serial Number (S/N) qua OMS 7 chặng (`/tra-cuu-don-hang/`), xuất Hóa đơn PDF chuẩn T-VAN.',
+                '- **Đổi trả & Bảo hành:** Đổi trả **15 ngày**, bảo hành điện tử & **RMA** theo Serial Number (S/N) qua OMS 7 chặng (`/tra-cuu-don-hang/`), xuất Hóa đơn PDF chuẩn T-VAN.',
                 '- **Ưu đãi & Giao hàng:** Mã `BACKTOSCHOOL` giảm **500.000đ** cho đơn từ **10.000.000đ**; giao hỏa tốc **2h** KTX Khu A/B & các trường ĐHQG-HCM.' . $note,
             ]);
             return [
