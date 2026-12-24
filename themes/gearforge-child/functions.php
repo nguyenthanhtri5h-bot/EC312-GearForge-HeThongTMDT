@@ -17,6 +17,11 @@ if (file_exists($gf_bridge_file)) {
     require_once $gf_bridge_file;
 }
 
+$gf_login_file = get_stylesheet_directory() . '/inc/login-page.php';
+if (is_file($gf_login_file)) {
+    require_once $gf_login_file;
+}
+
 $gf_policy_file = get_stylesheet_directory() . '/inc/policy-pages.php';
 if (file_exists($gf_policy_file)) {
     require_once $gf_policy_file;
@@ -664,7 +669,7 @@ add_action('wp_footer', static function (): void {
             <span class="gf-sec-ft-legal" style="display:inline-flex;flex-wrap:wrap;gap:8px 16px;">
                 <a href="<?php echo esc_url(home_url('/chinh-sach-bao-hanh/')); ?>" style="color:#A1A1AA;text-decoration:none;">Chính sách bảo hành</a>
                 <a href="<?php echo esc_url(home_url('/chinh-sach-doi-tra/')); ?>" style="color:#A1A1AA;text-decoration:none;">Đổi trả 15 ngày</a>
-                <a href="<?php echo esc_url(home_url('/chinh-sach-bao-mat-nd13/')); ?>" style="color:#A1A1AA;text-decoration:none;">Bảo mật NĐ 13/2023</a>
+                <a href="<?php echo esc_url(home_url('/chinh-sach-bao-mat-nd13/')); ?>" style="color:#A1A1AA;text-decoration:none;">Chính sách bảo mật</a>
                 <a href="<?php echo esc_url(home_url('/dieu-khoan-su-dung/')); ?>" style="color:#A1A1AA;text-decoration:none;">Điều khoản sử dụng</a>
             </span>
         </div>
@@ -1063,6 +1068,12 @@ function gf_translate_ui_text(string $translated, string $text, string $domain):
         'Username or email address'     => 'Tên đăng nhập hoặc Email',
         'Password'                      => 'Mật khẩu',
         'Remember me'                   => 'Ghi nhớ đăng nhập',
+        'Lost your password? Please enter your username or email address. You will receive a link to create a new password via email.' => 'Nhập tên đăng nhập hoặc email. Bạn sẽ nhận được link đặt mật khẩu mới qua email.',
+        'Username or email'             => 'Tên đăng nhập hoặc email',
+        'Reset password'                => 'Đặt lại mật khẩu',
+        'Hello %1$s (not %1$s? <a href="%2$s">Log out</a>)' => 'Xin chào %1$s (không phải bạn? <a href="%2$s">Đăng xuất</a>)',
+        'From your account dashboard you can view your <a href="%1$s">recent orders</a>, manage your <a href="%2$s">billing address</a>, and <a href="%3$s">edit your password and account details</a>.',
+        'From your account dashboard you can view your <a href="%1$s">recent orders</a>, manage your <a href="%2$s">shipping and billing addresses</a>, and <a href="%3$s">edit your password and account details</a>.' => 'Tại đây bạn có thể xem <a href="%1$s">đơn hàng gần đây</a>, sửa <a href="%2$s">địa chỉ nhận hàng</a>, đổi <a href="%3$s">mật khẩu và thông tin tài khoản</a>.',
         'Lost your password?'           => 'Quên mật khẩu?',
         default                         => $translated,
     };

@@ -15,7 +15,7 @@ const FOOTER_LINKS = [
 const LEGAL_LINKS = [
   { label: 'Chính sách bảo hành', href: '/chinh-sach-bao-hanh/' },
   { label: 'Đổi trả 15 ngày', href: '/chinh-sach-doi-tra/' },
-  { label: 'Bảo mật NĐ 13/2023', href: '/chinh-sach-bao-mat-nd13/' },
+  { label: 'Chính sách bảo mật', href: '/chinh-sach-bao-mat-nd13/' },
   { label: 'Điều khoản sử dụng', href: '/dieu-khoan-su-dung/' },
 ];
 

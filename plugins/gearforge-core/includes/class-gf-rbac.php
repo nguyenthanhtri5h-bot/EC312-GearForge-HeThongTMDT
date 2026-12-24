@@ -1,6 +1,6 @@
 <?php
 /**
- * Role-Based Access Control (RBAC) & Audit Logging for sensitive NĐ 13/2023 identity records.
+ * Role-Based Access Control (RBAC) & Audit Logging for sensitive identity records.
  */
 
 if (!defined('ABSPATH')) {
@@ -89,7 +89,7 @@ class GF_RBAC {
                 'uri' => sanitize_text_field($_SERVER['REQUEST_URI'] ?? ''),
             ]);
             wp_die(
-                '403 Forbidden: Tài khoản của bạn không có quyền truy cập hồ sơ định danh (CCCD/Thẻ SV) theo Nghị định 13/2023/NĐ-CP.',
+                '403 Forbidden: Tài khoản của bạn không có quyền truy cập hồ sơ định danh (CCCD/Thẻ SV) theo Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.',
                 '403 Forbidden',
                 ['response' => 403]
             );

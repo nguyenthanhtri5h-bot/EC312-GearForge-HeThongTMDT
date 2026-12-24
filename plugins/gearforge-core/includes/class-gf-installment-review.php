@@ -190,7 +190,7 @@ class GF_Installment_Review {
     }
 
     /**
-     * Submit a new student installment application after validating Decree 13/2023 consent & blacklist.
+     * Submit a new student installment application after validating personal data consent (Law 91/2025, Decree 356/2025) & blacklist.
      *
      * @return int|WP_Error Application ID on success.
      */
@@ -198,7 +198,7 @@ class GF_Installment_Review {
         global $wpdb;
 
         if (empty($data['consent_nd13_accepted'])) {
-            return new WP_Error('gf_consent_required', 'Bạn bắt buộc phải đồng ý điều khoản bảo vệ dữ liệu cá nhân (NĐ 13/2023).');
+            return new WP_Error('gf_consent_required', 'Bạn bắt buộc phải đồng ý điều khoản bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP).');
         }
 
         $edu_email = sanitize_email($data['student_edu_email'] ?? '');

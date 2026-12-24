@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GearForge Core
  * Plugin URI:  https://github.com/nguyenthanhtri5h-bot/EC312-GearForge-HeThongTMDT
- * Description: Custom Microkernel Plugin cho Hệ thống TMĐT GearForge (EC312 - UIT): Trả góp Sinh viên 3-6-12 tháng, Mã hóa NĐ 13/2023, Duyệt 2 lớp, So sánh cấu hình, Fraud Guard, Sandbox 3DS, Serial Number, RMA & Hóa đơn PDF T-VAN.
+ * Description: Custom Microkernel Plugin cho Hệ thống TMĐT GearForge (EC312 - UIT): Trả góp Sinh viên 3-6-12 tháng, Mã hóa hồ sơ định danh, Duyệt 2 lớp, So sánh cấu hình, Fraud Guard, Sandbox 3DS, Serial Number, RMA & Hóa đơn PDF T-VAN.
  * Version:     1.0.0
  * Author:      Nhóm 7 - EC312 UIT
  * Requires PHP: 8.2

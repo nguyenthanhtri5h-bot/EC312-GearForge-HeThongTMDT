@@ -24,7 +24,7 @@
   <!-- Copy -->
   <text x="30" y="302" font-family="system-ui,sans-serif" font-weight="800" font-size="22" fill="#f8fafc">Đơn hàng định danh</text>
   <text x="30" y="334" font-family="system-ui,sans-serif" font-weight="800" font-size="22" fill="#f8fafc">Serial Number &amp; VAT</text>
-  <text x="30" y="378" font-family="system-ui,sans-serif" font-weight="600" font-size="15" fill="#cbd5e1">Tuân thủ NĐ 13/2023/NĐ-CP</text>
+  <text x="30" y="378" font-family="system-ui,sans-serif" font-weight="600" font-size="15" fill="#cbd5e1">Tuân thủ Luật 91/2025/QH15</text>
 
   <!-- Mini Chart Bars -->
   <rect x="30" y="424" width="390" height="140" rx="22" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.12"/>

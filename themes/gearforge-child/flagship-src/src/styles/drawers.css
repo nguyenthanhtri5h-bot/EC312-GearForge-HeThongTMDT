@@ -137,7 +137,7 @@
 .gf-cmp-table th { background: #F5F4F0; color: #27272A; font-weight: 700; width: 110px; }
 .gf-cmp-table tr.is-diff td { background: #fef2f2; }
 
-/* Installment Studio + NĐ 13/2023 Consent */
+/* Installment Studio + Consent */
 .gf-inst-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .gf-inst-stat { padding: 12px; border-radius: 12px; background: #F5F4F0; border: 1px solid #DFDEDC; }
 .gf-inst-stat span { display: block; font-size: 12px; color: #52525B; }

@@ -84,14 +84,14 @@ HTML,
 <p>Để gửi yêu cầu, mở trang <a href="/tra-cuu-don-hang/">Tra cứu đơn hàng</a> và nhập mã đơn.</p>
 HTML,
         'chinh-sach-bao-mat-nd13' => <<<'HTML'
-<p>GearForge xử lý dữ liệu cá nhân theo Nghị định 13/2023/NĐ-CP và chỉ thu thập khi bạn đồng ý.</p>
+<p>GearForge xử lý dữ liệu cá nhân theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP, đồng thời chỉ thu thập khi bạn đồng ý.</p>
 <h2>Dữ liệu chúng tôi thu thập</h2>
 <div class="gf-policy-table"><table>
 <thead><tr><th>Loại dữ liệu</th><th>Gồm</th><th>Dùng để</th></tr></thead>
 <tbody>
 <tr><td>Cơ bản</td><td>Họ tên, số điện thoại, địa chỉ, email, lịch sử đơn hàng, địa chỉ IP</td><td>Giao hàng, bảo hành, chống gian lận</td></tr>
 <tr><td>Sinh viên</td><td>Email .edu.vn, mã số sinh viên, tên trường</td><td>Xác nhận điều kiện trả góp và ưu đãi</td></tr>
-<tr><td>Nhạy cảm, chỉ khi đăng ký trả góp</td><td>Ảnh CCCD, ảnh thẻ sinh viên</td><td>Xét duyệt hồ sơ trả góp</td></tr>
+<tr><td>Giấy tờ định danh, chỉ khi đăng ký trả góp</td><td>Ảnh CCCD, ảnh thẻ sinh viên</td><td>Xét duyệt hồ sơ trả góp</td></tr>
 <tr><td>Thanh toán</td><td>Mã giao dịch và trạng thái thanh toán</td><td>Đối soát đơn hàng</td></tr>
 </tbody></table></div>
 <p>GearForge không lưu số thẻ đầy đủ, mã CVV hoặc mật khẩu ví của bạn.</p>
@@ -106,7 +106,13 @@ HTML,
 <h2>Thời gian lưu trữ</h2>
 <p>Dữ liệu đơn hàng được lưu theo quy định về kế toán và thuế. Ảnh giấy tờ được xóa trong tối đa 30 ngày sau khi hồ sơ bị từ chối hoặc khoản trả góp đã tất toán.</p>
 <h2>Quyền của bạn</h2>
-<p>Bạn có quyền xem, sửa, yêu cầu xóa dữ liệu, hạn chế xử lý hoặc rút lại sự đồng ý. Gửi yêu cầu tới <a href="mailto:privacy@gearforge.vn">privacy@gearforge.vn</a>.</p>
+<p>Bạn có quyền xem, sửa, yêu cầu xóa dữ liệu, hạn chế xử lý, phản đối xử lý hoặc rút lại sự đồng ý. Gửi yêu cầu tới <a href="mailto:privacy@gearforge.vn">privacy@gearforge.vn</a>.</p>
+<ul>
+<li>Rút lại đồng ý, hạn chế hoặc phản đối xử lý: phản hồi trong 2 ngày làm việc, thực hiện trong 15 ngày.</li>
+<li>Xem, chỉnh sửa hoặc cung cấp dữ liệu: thực hiện trong 10 ngày.</li>
+<li>Xóa dữ liệu: thực hiện trong 20 ngày.</li>
+</ul>
+<p>Nếu có bên khác cùng xử lý dữ liệu, thời hạn có thể dài hơn và chúng tôi sẽ báo lý do cho bạn.</p>
 HTML,
         'dieu-khoan-su-dung' => <<<'HTML'
 <p><strong>GearForge là website mô phỏng phục vụ đồ án môn EC312, Trường Đại học Công nghệ Thông tin, ĐHQG-HCM.</strong> Website không kinh doanh thật và chưa đăng ký với Bộ Công Thương. Các cổng thanh toán đều ở chế độ thử nghiệm.</p>
@@ -160,6 +166,18 @@ add_filter('the_title', static function (string $title, $post_id = 0): string {
     }
     return GF_POLICY_TITLES[get_post_field('post_name', $post_id)] ?? $title;
 }, 10, 2);
+
+add_filter('document_title_parts', static function (array $parts): array {
+    if (is_page(array_keys(GF_POLICY_TITLES))) {
+        $parts['title'] = GF_POLICY_TITLES[get_post_field('post_name', get_queried_object_id())] ?? $parts['title'];
+    }
+    return $parts;
+});
+
+// Widget chân trang lưu trong CSDL vẫn ghi tên Nghị định 13/2023 (hết hiệu lực từ 01/01/2026).
+add_filter('widget_custom_html_content', static function (string $content): string {
+    return str_replace('Bảo mật dữ liệu NĐ 13/2023', 'Chính sách bảo mật', $content);
+});
 
 add_action('wp_head', static function (): void {
     if (!is_page(array_keys(GF_POLICY_TITLES))) {

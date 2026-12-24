@@ -167,7 +167,7 @@ export function InstallmentForm({ product, downPct, months }: Props) {
           onChange={(e) => setConsent(e.target.checked)}
         />
         <span>
-          <strong>Cam kết bảo vệ dữ liệu cá nhân (Nghị định 13/2023/NĐ-CP):</strong> Tôi đồng ý cho GearForge mã hóa và xử lý ảnh CCCD, Thẻ sinh viên cùng Email <code>.edu.vn</code> nhằm mục đích duy nhất là thẩm định hồ sơ trả góp sinh viên.
+          <strong>Cam kết bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP):</strong> Tôi đồng ý cho GearForge mã hóa và xử lý ảnh CCCD, Thẻ sinh viên cùng Email <code>.edu.vn</code> nhằm mục đích duy nhất là thẩm định hồ sơ trả góp sinh viên.
         </span>
       </label>
 

@@ -222,7 +222,7 @@
             $('.gf-compare-table').toggleClass('is-diff-only', $(this).is(':checked'));
         });
 
-        // NĐ 13/2023 Consent Banner toggle
+        // Consent Banner toggle
         $(document).on('change', '#gf-consent-nd13', syncConsentState);
 
         // Student Installment Form Submit
@@ -234,7 +234,7 @@
 
             if (!$('#gf-consent-nd13').is(':checked')) {
                 $fb.removeClass('is-success').addClass('is-error')
-                    .text('Bạn bắt buộc phải đồng ý điều khoản bảo vệ dữ liệu cá nhân (NĐ 13/2023).').show();
+                    .text('Bạn bắt buộc phải đồng ý điều khoản bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP).').show();
                 return;
             }
             if (!cfg.ajaxUrl) {

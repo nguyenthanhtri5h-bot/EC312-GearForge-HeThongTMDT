@@ -1,6 +1,6 @@
 <?php
 /**
- * Student Installment Calculator & Application Widget (UC-10) with NĐ 13/2023 Consent Banner.
+ * Student Installment Calculator & Application Widget (UC-10) with personal data Consent Banner.
  * Available vars: $product_id (int), $price (float), $plans (array)
  */
 
@@ -164,7 +164,7 @@ $myaccount_url = function_exists('wc_get_page_permalink') ? wc_get_page_permalin
             </div>
 
             <div class="gf-consent-banner" role="region" aria-labelledby="gf-consent-heading">
-                <div id="gf-consent-heading" class="gf-consent-title">Cam kết Bảo vệ Dữ liệu Cá nhân (Nghị định 13/2023/NĐ-CP)</div>
+                <div id="gf-consent-heading" class="gf-consent-title">Cam kết Bảo vệ Dữ liệu Cá nhân (Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP)</div>
                 <p>
                     GearForge chỉ thu thập, <strong>mã hóa AES-256-CBC</strong> và lưu trữ tách biệt ảnh CCCD, Thẻ sinh viên cùng Email <code>.edu.vn</code> nhằm mục đích duy nhất là thẩm định hồ sơ trả góp sinh viên 2 lớp. Dữ liệu được phân quyền nghiêm ngặt (chỉ Chuyên viên duyệt hồ sơ được giải mã) và tự động hủy sau 30 ngày nếu hồ sơ bị từ chối hoặc sau khi hoàn tất nghĩa vụ theo quy định pháp luật.
                 </p>

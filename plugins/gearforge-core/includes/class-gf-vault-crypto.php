@@ -1,6 +1,6 @@
 <?php
 /**
- * Encrypted ID Vault (AES-256-CBC + HMAC-SHA256) for Decree 13/2023/ND-CP compliance.
+ * Encrypted ID Vault (AES-256-CBC + HMAC-SHA256) for personal data protection (Law 91/2025/QH15, Decree 356/2025/ND-CP).
  *
  * Validates uploaded CCCD & Student Card files (MIME via finfo, <= 5MB),
  * encrypts them outside webroot, and streams decrypted bytes only to authorized reviewers.

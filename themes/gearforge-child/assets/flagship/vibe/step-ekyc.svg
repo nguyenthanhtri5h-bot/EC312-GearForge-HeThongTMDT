@@ -23,7 +23,7 @@
   <rect x="20" y="66" width="350" height="58" rx="18" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/>
   <rect x="34" y="80" width="32" height="32" rx="10" fill="url(#ph-accent)"/>
   <text x="50" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="14" fill="#ffffff">03</text>
-  <text x="78" y="94" font-family="system-ui,sans-serif" font-weight="800" font-size="15" fill="#ffffff">eKYC &amp; Bảo Vệ NĐ 13/2023</text>
+  <text x="78" y="94" font-family="system-ui,sans-serif" font-weight="800" font-size="15" fill="#ffffff">eKYC &amp; Bảo Vệ Dữ Liệu</text>
   <text x="78" y="112" font-family="system-ui,sans-serif" font-weight="600" font-size="11" fill="#94a3b8">GearForge Flagship App · ĐHQG-HCM</text>
 
   
@@ -44,11 +44,11 @@
   <text x="38" y="338" font-family="system-ui,sans-serif" font-weight="900" font-size="22" fill="#34d399">50.000.000 đ</text>
   <text x="352" y="338" text-anchor="end" font-family="system-ui,sans-serif" font-weight="700" font-size="12" fill="#a5f3fc">Duyệt trong 45s</text>
 
-  <!-- ND 13/2023 Compliance Card -->
+  <!-- Data protection Card -->
   <rect x="20" y="378" width="350" height="202" rx="22" fill="#064e3b" fill-opacity="0.32" stroke="#10b981" stroke-width="1.5"/>
   <rect x="38" y="398" width="28" height="28" rx="8" fill="#10b981"/>
   <text x="52" y="418" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="16" fill="#ffffff">✓</text>
-  <text x="78" y="416" font-family="system-ui,sans-serif" font-weight="800" font-size="15" fill="#ffffff">Tuân thủ Nghị định 13/2023/NĐ-CP</text>
+  <text x="78" y="416" font-family="system-ui,sans-serif" font-weight="800" font-size="15" fill="#ffffff">Tuân thủ Luật 91/2025/QH15</text>
   <text x="38" y="452" font-family="system-ui,sans-serif" font-size="12.5" fill="#d1fae5">• Dữ liệu CCCD chỉ dùng để thẩm định hợp đồng.</text>
   <text x="38" y="476" font-family="system-ui,sans-serif" font-size="12.5" fill="#d1fae5">• Mã hóa AES-256 &amp; xóa ảnh gốc sau khi đối soát.</text>
   <text x="38" y="500" font-family="system-ui,sans-serif" font-size="12.5" fill="#d1fae5">• Quyền rút lại đồng ý dữ liệu cá nhân bất kỳ lúc nào.</text>
