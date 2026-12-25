@@ -1,0 +1,158 @@
+import { useState, type FormEvent } from 'react';
+import { CART_MEDIA_DATA } from '../data/subpageBandsData';
+import { formatVnd, useGearForgeStore } from '../hooks/useGearForgeStore';
+import { CrestIcon } from './BrandLogo';
+import { RiotSubpageHero } from './RiotSubpageHero';
+import { SubpageMediaBand } from './subpages/SubpageMediaBand';
+import '../styles/tool-pages.css';
+
+export function CartPageView() {
+  const { boot, cart, updateCartItem, removeCartItem, applyCoupon, navigateToPage } = useGearForgeStore();
+  const [couponInput, setCouponInput] = useState('');
+  const [applying, setApplying] = useState(false);
+
+  const submitCoupon = async (code: string) => {
+    if (!code.trim() || applying) return;
+    setApplying(true);
+    try {
+      const ok = await applyCoupon(code);
+      if (ok) setCouponInput('');
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  const handleFormCoupon = (e: FormEvent) => {
+    e.preventDefault();
+    void submitCoupon(couponInput);
+  };
+
+  return (
+    <main className="tc gf-tool-page" id="tc-cart">
+      <RiotSubpageHero
+        crumbLabel="Sản phẩm / Giỏ hàng"
+        crumbTarget="shop"
+        kicker="GIAO KTX TRONG 2 GIỜ"
+        title={`Giỏ hàng (${cart.count})`}
+        sub="Kiểm tra sản phẩm, nhập mã giảm giá rồi thanh toán hoặc đăng ký trả góp."
+      />
+
+      <div className="tc-wrap">
+
+        {cart.items.length === 0 ? (
+          <div style={{ padding: '44px 28px', background: '#0B0B0D', color: '#F1F0EC', borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 18, maxWidth: 620 }}>
+              <CrestIcon size={36} />
+              <div>
+                <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--gf-font-display)', fontSize: 22, fontWeight: 800, color: '#FFFFFF' }}>
+                  Giỏ hàng đang trống
+                </h2>
+                <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: 'rgba(241,240,236,0.78)' }}>
+                  Đơn từ 10 triệu được giảm 500.000đ khi nhập mã <strong style={{ color: '#FFFFFF' }}>BACKTOSCHOOL</strong>. Giao KTX Khu A, B trong 2 giờ.
+                </p>
+              </div>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+              <button type="button" className="gf-tool-btn-primary" onClick={() => navigateToPage('shop')}>
+                Xem sản phẩm &rarr;
+              </button>
+              <button type="button" className="gf-tool-link-btn" style={{ color: '#FFFFFF', borderBottomColor: '#D13639' }} onClick={() => navigateToPage('installment')}>
+                Tính trả góp
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="gf-tool-split is-cart">
+            <section aria-label="Danh sách thiết bị trong giỏ">
+              {cart.items.map((it) => (
+                <div key={it.key} className="gf-cart-list-item">
+                  <img src={it.image} alt={it.name} />
+                  <div style={{ minWidth: 0 }}>
+                    <a href={it.permalink} style={{ color: '#0A0A0A', fontWeight: 800, fontSize: 15, textDecoration: 'none', display: 'block' }}>
+                      {it.name}
+                    </a>
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: '#656462' }}>
+                      {formatVnd(it.price)} &times; {it.qty} = <strong style={{ color: '#0A0A0A' }}>{formatVnd(it.lineTotal)}</strong>
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <button type="button" className="gf-cart-qty-btn" aria-label={`Giảm số lượng ${it.name}`} onClick={() => void updateCartItem(it.key, it.qty - 1)}>
+                      &minus;
+                    </button>
+                    <strong style={{ minWidth: 20, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>{it.qty}</strong>
+                    <button type="button" className="gf-cart-qty-btn" aria-label={`Tăng số lượng ${it.name}`} onClick={() => void updateCartItem(it.key, it.qty + 1)}>
+                      +
+                    </button>
+                    <button type="button" className="gf-tool-link-btn" onClick={() => void removeCartItem(it.key)}>
+                      Xóa
+                    </button>
+                  </div>
+                </div>
+              ))}
+
+              <form onSubmit={handleFormCoupon} style={{ paddingTop: 22, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
+                <div style={{ flex: '1 1 220px' }}>
+                  <label htmlFor="gf-cart-coupon" className="gf-tool-section-label">Mã giảm giá</label>
+                  <input
+                    id="gf-cart-coupon"
+                    type="text"
+                    className="gf-tool-input"
+                    placeholder="Nhập mã, ví dụ BACKTOSCHOOL"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                  />
+                </div>
+                <button type="submit" className="gf-tool-btn-primary" disabled={applying || !couponInput.trim()}>
+                  {applying ? 'Đang áp dụng...' : 'Áp dụng'}
+                </button>
+                <button type="button" className="gf-tool-link-btn" onClick={() => void submitCoupon('BACKTOSCHOOL')}>
+                  Dùng mã BACKTOSCHOOL (giảm 500.000đ, đơn từ 10 triệu)
+                </button>
+              </form>
+            </section>
+
+            <aside className="gf-cart-dark-summary" aria-label="Tổng kết đơn hàng">
+              <span className="gf-tool-kicker" style={{ margin: 0 }}>TÓM TẮT ĐƠN HÀNG</span>
+              <div className="gf-cart-dark-row">
+                <span>Tạm tính</span>
+                <strong>{formatVnd(cart.subtotal)}</strong>
+              </div>
+              {cart.discount > 0 && (
+                <div className="gf-cart-dark-row">
+                  <span>Giảm giá</span>
+                  <strong style={{ color: '#34D399' }}>−{formatVnd(cart.discount)}</strong>
+                </div>
+              )}
+              <div className="gf-cart-dark-row is-total">
+                <span>Tổng thanh toán</span>
+                <strong>{formatVnd(cart.total)}</strong>
+              </div>
+              <a href={boot.routes.checkout} className="gf-tool-btn-primary" style={{ width: '100%' }}>
+                Thanh toán &rarr;
+              </a>
+              <button
+                type="button"
+                className="gf-tool-link-btn"
+                style={{ alignSelf: 'center' }}
+                onClick={() => navigateToPage('installment')}
+              >
+                Hoặc đăng ký trả góp &rarr;
+              </button>
+            </aside>
+          </div>
+        )}
+      </div>
+
+      <SubpageMediaBand
+        kicker={CART_MEDIA_DATA.kicker}
+        heading={CART_MEDIA_DATA.heading}
+        desc={CART_MEDIA_DATA.desc}
+        videoSrc={CART_MEDIA_DATA.videoSrc}
+        posterSrc={CART_MEDIA_DATA.posterSrc}
+        facts={CART_MEDIA_DATA.facts}
+        ctaLabel="Chọn thêm sản phẩm"
+        onCta={() => navigateToPage('shop')}
+      />
+    </main>
+  );
+}

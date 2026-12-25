@@ -9,6 +9,15 @@
 
 ---
 
+## MÃ NGUỒN
+
+- `plugins/gearforge-core/`: plugin tự viết (trả góp, VNPay Sandbox, S/N, hóa đơn PDF, RMA, phân quyền, chatbot).
+- `themes/gearforge-child/`: giao diện; mã React nằm trong `flagship-src/`, bản đã build trong `assets/flagship/`.
+- `data/`: dữ liệu sản phẩm.
+- Bản trên `main` được gộp từ nhánh tích hợp `integrate/riot-xgear-h1`. Các nhánh `role1` đến `role4` giữ phần làm riêng của từng thành viên.
+
+---
+
 ## 1. CẤU TRÚC THƯ MỤC CHUẨN (`D:\DANMH\TKeHT`)
 
 ```text
