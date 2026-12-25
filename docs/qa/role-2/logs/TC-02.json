@@ -1,0 +1,59 @@
+{
+  "case": "TC-02",
+  "at_utc": "2026-12-23T13:26:31+00:00",
+  "target": "http://localhost:18080",
+  "filters": {
+    "category": "laptop-gaming",
+    "ram": "16 GB",
+    "minPrice": 15000000,
+    "maxPrice": 25000000
+  },
+  "total": 3,
+  "first_response_ms": 3049,
+  "ram_check": "Installed total capacity, including module configurations such as 2 x 8 GB.",
+  "all_products_match": true,
+  "items": [
+    {
+      "name": "Laptop Acer Gaming Nitro ProPanel ANV15-41-R7AP",
+      "category": "laptop-gaming",
+      "price": 17390000,
+      "specs": {
+        "cpu": "AMD Ryzen 5 7535HS (6 lõi, 12 luồng, 3.3GHz, 4.55GHz, 3MB L2 cache, 16MB L3 cache)",
+        "ram": "2 x 8GB DDR5 4800 MT/s ( 2 Khe cắm )",
+        "gpu": "NVIDIA GeForce RTX 2050 4GB GDDR6 VRAM",
+        "storage": "512GB SSD",
+        "screen": "15.6\" , 1920 x 1080 pixels (FullHD) , Tấm nền IPS , Độ sáng 300nits Độ phủ màu 100% sRGB Acer ComfyVie Màn hình LCD TFT có đèn nền LED Góc nhìn rộng lên đến 170 độ , 180 Hz",
+        "weight": "1.7 kg",
+        "details": []
+      }
+    },
+    {
+      "name": "Laptop Thunderobot 911S",
+      "category": "laptop-gaming",
+      "price": 24100000,
+      "specs": {
+        "cpu": "Intel Core i5 - 13420H (8 lõi / 12 luồng, 2.10 GHz (Lên đến 4.60 GHz khi tải nặng))",
+        "ram": "16GB DDR4 3200MHz ( 2 Khe cắm / Hỗ trợ tối đa 16GB )",
+        "gpu": "NVIDIA GeForce RTX 3050 4 GB Intel UHD Graphics",
+        "storage": "512 GB M.2 2280 PCIe 4.0/3.0 x4",
+        "screen": "15.6\" , 1920 x 1080 pixels (FullHD) , Độ sáng 250 nits Góc nhìn 85°/85°/85°/85° Độ tương phản 800:1 Giao diện: eDP 40-pin , 144 Hz",
+        "weight": "1.7 kg",
+        "details": []
+      }
+    },
+    {
+      "name": "Laptop Acer Nitro V 15 ANV15-41-R1JY",
+      "category": "laptop-gaming",
+      "price": 19290000,
+      "specs": {
+        "cpu": "AMD Ryzen 5 6600H (6 lõi / 12 luồng, 3.30 GHz - 4.50 GHz, 3 MB L2 cache, up to 16 MB L3 cache)",
+        "ram": "1 x 16GB DDR5 4800MHz ( 2 Khe cắm / Hỗ trợ tối đa 96GB )",
+        "gpu": "NVIDIA GeForce RTX 3050 6GB GDDR6 VRAM",
+        "storage": "512GB SSD",
+        "screen": "15.6\" , 1920 x 1080 pixels (FullHD) , Tấm nền IPS , Độ sáng 300 nits Độ phủ màu NTSC 45% Acer ComfyView , 165 Hz",
+        "weight": "1.7 kg",
+        "details": []
+      }
+    }
+  ]
+}

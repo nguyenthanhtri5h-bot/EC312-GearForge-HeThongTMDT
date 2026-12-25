@@ -1,0 +1,18 @@
+{
+  "recorded_at_utc": "2026-12-22T12:53:13+00:00",
+  "target": "http://localhost:18080",
+  "case": "TC-05",
+  "consent_omitted": {
+    "http": 400,
+    "code": "gf_consent_required",
+    "message": "Bạn bắt buộc phải đồng ý điều khoản bảo vệ dữ liệu cá nhân (NĐ 13/2023)."
+  },
+  "application_after_rejection": "absent",
+  "consent_checked_control": {
+    "http": 201,
+    "message": "Nộp hồ sơ trả góp thành công. Đang chờ duyệt Lớp 1.",
+    "status": "SUBMITTED",
+    "app_id": 4
+  },
+  "pass": true
+}

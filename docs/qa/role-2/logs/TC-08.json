@@ -1,0 +1,18 @@
+{
+  "recorded_at_utc": "2026-12-22T12:54:01+00:00",
+  "target": "http://localhost:18080",
+  "case": "TC-08",
+  "blacklist": {
+    "http": 403,
+    "code": "gf_blacklisted",
+    "message": "Hồ sơ hoặc tài khoản nằm trong danh sách hạn chế gian lận."
+  },
+  "rate_limit": {
+    "http": 429,
+    "code": "gf_rate_limited",
+    "message": "Quá nhiều yêu cầu (installment_apply). Vui lòng thử lại sau 58 giây.",
+    "retry_after_s": "58"
+  },
+  "rate_fixture": "Counter preloaded at the documented local threshold. One HTTP request.",
+  "backend_expectation_met": true
+}

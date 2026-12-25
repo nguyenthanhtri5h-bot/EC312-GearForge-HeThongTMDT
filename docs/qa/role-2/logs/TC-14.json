@@ -1,0 +1,18 @@
+{
+  "case": "TC-14",
+  "at_utc": "2026-12-23T13:23:08+00:00",
+  "target": "http://localhost:18080",
+  "same_order": 328,
+  "same_application": 5,
+  "local_session_http": 201,
+  "local_3ds_page_http": 200,
+  "http_after_form_and_redirect": 200,
+  "query_status_http": 200,
+  "payment_state": "PAID",
+  "provider": "VNPAY",
+  "paid_amount": 6000000,
+  "transaction_ref": "VNPAY-20261223132302-328",
+  "order_status": "processing",
+  "installment_status": "ACTIVE_INSTALLMENT",
+  "ipn_scope": "Plugin-hosted sandbox form. This flow finalizes locally. No external VNPay IPN is claimed."
+}

@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="RmaRequestStatus" id="rma-status">
+    <mxGraphModel page="1" pageWidth="1200" pageHeight="720" background="#ffffff" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Hình 3.17. State Machine — RmaRequestStatus" style="text;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#1b3048;fontSize=30;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="18" width="1130" height="55" />
+        </mxCell>
+        <mxCell id="start" value="" style="ellipse;html=1;fillColor=#17283a;strokeColor=#17283a;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="388" y="89" width="20" height="20" />
+        </mxCell>
+        <mxCell id="requested" value="REQUESTED" style="rounded=1;arcSize=18;html=1;fillColor=#eaf2fb;strokeColor=#6685aa;strokeWidth=1.6;fontFamily=Arial;fontColor=#1b3048;fontSize=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="280" y="200" width="236" height="55" />
+        </mxCell>
+        <mxCell id="approved" value="APPROVED" style="rounded=1;arcSize=18;html=1;fillColor=#eaf2fb;strokeColor=#6685aa;strokeWidth=1.6;fontFamily=Arial;fontColor=#1b3048;fontSize=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="280" y="350" width="236" height="55" />
+        </mxCell>
+        <mxCell id="completed" value="COMPLETED" style="rounded=1;arcSize=18;html=1;fillColor=#fff1e5;strokeColor=#a86739;strokeWidth=1.6;fontFamily=Arial;fontColor=#1b3048;fontSize=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="280" y="504" width="236" height="55" />
+        </mxCell>
+        <mxCell id="rejected" value="REJECTED" style="rounded=1;arcSize=18;html=1;fillColor=#fff1e5;strokeColor=#a86739;strokeWidth=1.6;fontFamily=Arial;fontColor=#1b3048;fontSize=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="750" y="350" width="236" height="55" />
+        </mxCell>
+        <mxCell id="end-completed" value="" style="shape=endState;html=1;fillColor=#17283a;strokeColor=#17283a;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="385" y="634" width="26" height="26" />
+        </mxCell>
+        <mxCell id="end-rejected" value="" style="shape=endState;html=1;fillColor=#17283a;strokeColor=#17283a;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="855" y="480" width="26" height="26" />
+        </mxCell>
+        <mxCell id="submit" edge="1" parent="1" source="start" target="requested" style="edgeStyle=segmentEdgeStyle;rounded=0;strokeWidth=1.7;strokeColor=#385473;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="approve" edge="1" parent="1" source="requested" target="approved" style="edgeStyle=segmentEdgeStyle;rounded=0;strokeWidth=1.7;strokeColor=#385473;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="reject" edge="1" parent="1" source="requested" target="rejected" style="edgeStyle=segmentEdgeStyle;rounded=0;strokeWidth=1.7;strokeColor=#385473;endArrow=block;endFill=1;exitX=1.0;exitY=0.4909090909090909;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="868" y="227" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="complete" edge="1" parent="1" source="approved" target="completed" style="edgeStyle=segmentEdgeStyle;rounded=0;strokeWidth=1.7;strokeColor=#385473;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="done-completed" edge="1" parent="1" source="completed" target="end-completed" style="edgeStyle=segmentEdgeStyle;rounded=0;strokeWidth=1.7;strokeColor=#385473;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="done-rejected" edge="1" parent="1" source="rejected" target="end-rejected" style="edgeStyle=segmentEdgeStyle;rounded=0;strokeWidth=1.7;strokeColor=#385473;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="submit-label" value="Gửi yêu cầu hợp lệ, đối soát đơn và S/N&lt;br&gt;RETURN/EXCHANGE trong thời hạn 15 ngày" style="text;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#1b3048;fontSize=18;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="421" y="126" width="474" height="57" />
+        </mxCell>
+        <mxCell id="approve-label" value="Quản trị viên duyệt" style="text;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#1b3048;fontSize=18;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="411" y="284" width="207" height="28" />
+        </mxCell>
+        <mxCell id="reject-label" value="Quản trị viên từ chối" style="text;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#1b3048;fontSize=18;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="544" y="194" width="298" height="25" />
+        </mxCell>
+        <mxCell id="complete-label" value="Hoàn tất xử lý" style="text;html=1;whiteSpace=nowrap;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontFamily=Arial;fontColor=#1b3048;fontSize=18;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="411" y="435" width="207" height="28" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

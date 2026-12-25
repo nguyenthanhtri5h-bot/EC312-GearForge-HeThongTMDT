@@ -1,0 +1,7 @@
+GearForge QA local :18080. Chrome, embedded page viewport 375 px.
+Screen    innerWidth    documentElement.clientWidth    documentElement.scrollWidth
+Home      375           375                            375
+Shop      375           375                            375
+Compare   375           375                            375
+Checkout  375           375                            375
+Compare rendered 3/3 products. Checkout with one QA product rendered the contact form; clicking email field focused the input. No order submitted.

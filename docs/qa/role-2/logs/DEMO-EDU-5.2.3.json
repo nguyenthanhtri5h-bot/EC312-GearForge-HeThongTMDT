@@ -1,0 +1,21 @@
+{
+  "at_utc": "2026-12-24T01:18:17+00:00",
+  "environment": "http://localhost:18080",
+  "method": "Authenticated REST endpoint used by the installment form; synthetic attachments; only email changed",
+  "order_id": 623,
+  "observed": [
+    {
+      "email": "qa-student@example.com",
+      "http": 400,
+      "code": "gf_invalid_edu_email",
+      "message": "Email sinh viên phải hợp lệ và có đuôi .edu.vn hoặc .edu."
+    },
+    {
+      "email": "qa-student@example.edu.vn",
+      "http": 201,
+      "message": "Nộp hồ sơ trả góp thành công. Đang chờ duyệt Lớp 1.",
+      "status": "SUBMITTED",
+      "app_id": 6
+    }
+  ]
+}

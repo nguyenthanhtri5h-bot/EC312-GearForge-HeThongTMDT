@@ -1,0 +1,55 @@
+{
+  "recorded_at_utc": "2026-12-22T12:52:56+00:00",
+  "target": "http://localhost:18080",
+  "case": "TC-04",
+  "add_requests": [
+    {
+      "http": 200,
+      "success": true,
+      "ids": [
+        10
+      ],
+      "notice": null
+    },
+    {
+      "http": 200,
+      "success": true,
+      "ids": [
+        10,
+        11
+      ],
+      "notice": null
+    },
+    {
+      "http": 200,
+      "success": true,
+      "ids": [
+        10,
+        11,
+        12
+      ],
+      "notice": null
+    },
+    {
+      "http": 200,
+      "success": false,
+      "ids": [
+        10,
+        11,
+        12
+      ],
+      "notice": "Khay so sánh tối đa 3 sản phẩm. Vui lòng xóa bớt 1 máy trước khi thêm."
+    }
+  ],
+  "tray_after_fourth": {
+    "http": 200,
+    "success": true,
+    "ids": [
+      10,
+      11,
+      12
+    ],
+    "notice": null
+  },
+  "backend_expectation_met": true
+}

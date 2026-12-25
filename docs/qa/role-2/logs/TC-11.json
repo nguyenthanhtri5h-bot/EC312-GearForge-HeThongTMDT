@@ -1,0 +1,37 @@
+{
+  "case": "TC-11",
+  "at_utc": "2026-12-23T13:22:54+00:00",
+  "target": "http://localhost:18080",
+  "same_order": 328,
+  "same_application": 5,
+  "observed": [
+    {
+      "review_layer": 0,
+      "http_storefront_oms": 200,
+      "http_oms_rest": 200,
+      "storefront_status": "PENDING_INSTALLMENT_APPROVAL",
+      "storefront_installment": "SUBMITTED",
+      "rest_order_status": "gf-installment",
+      "rest_installment": "SUBMITTED"
+    },
+    {
+      "review_layer": 1,
+      "http_storefront_oms": 200,
+      "http_oms_rest": 200,
+      "storefront_status": "PENDING_INSTALLMENT_APPROVAL",
+      "storefront_installment": "L1_DOCS_VERIFIED",
+      "rest_order_status": "gf-installment",
+      "rest_installment": "L1_DOCS_VERIFIED"
+    },
+    {
+      "review_layer": 2,
+      "http_storefront_oms": 200,
+      "http_oms_rest": 200,
+      "storefront_status": "PENDING_INSTALLMENT_APPROVAL",
+      "storefront_installment": "APPROVED_WAITING_DOWNPAYMENT",
+      "rest_order_status": "gf-installment",
+      "rest_installment": "APPROVED_WAITING_DOWNPAYMENT"
+    }
+  ],
+  "method": "Authorized local fixture transitions. Queried the store UI's OMS data endpoint and OMS REST after each step."
+}

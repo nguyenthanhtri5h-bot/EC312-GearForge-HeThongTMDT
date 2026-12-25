@@ -1,0 +1,14 @@
+{
+  "recorded_at_utc": "2026-12-22T12:53:45+00:00",
+  "target": "http://localhost:18080",
+  "case": "TC-07",
+  "same_synthetic_application": 4,
+  "reviewer_dashboard_http": 200,
+  "reviewer_view_http": 200,
+  "reviewer_returned_fixture": true,
+  "reviewer_cache_control": "no-store, no-cache, must-revalidate",
+  "order_staff_view_http": 403,
+  "order_staff_rbac_message": true,
+  "order_staff_received_fixture": false,
+  "pass": true
+}
