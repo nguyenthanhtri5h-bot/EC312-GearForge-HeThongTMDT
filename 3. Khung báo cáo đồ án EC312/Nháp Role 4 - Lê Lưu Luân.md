@@ -9,16 +9,16 @@
 > - **Mục 3.4.2:** Biểu đồ Lớp Chi tiết Phân hệ Backend (`gearforge-core` – Phần Role 4)
 > - **Mục 3.5.4:** Biểu đồ Tuần tự liên thông `UC-10/11`, `UC-12` & `RMA`
 > - **Mục 4.2:** Mô hình ERD, Script SQL & Từ điển dữ liệu chi tiết 5 bảng mở rộng `wp_gf_*`
-> - **Mục 5.2.4–5.2.5:** Minh chứng Demo Trả góp, Duyệt 2 lớp, Sandbox 3DS / VNPay 2.1.0, WooCommerce Blocks (`FIX-20`), S/N, Hóa đơn PDF T-VAN, Đổi trả RMA & Tổng hợp `FIX-01..FIX-20`
+> - **Mục 5.2.4–5.2.5:** Minh chứng Demo Trả góp, Duyệt 2 lớp, Sandbox 3DS / VNPay 2.1.0, WooCommerce Blocks (`FIX-20`), S/N, Hóa đơn PDF (mô phỏng), Đổi trả RMA & Tổng hợp `FIX-01..FIX-20`
 > - **Mục 6.3:** Hướng phát triển tương lai (Out-of-scope Roadmap — *không bao gồm AI Chatbot RAG do đã là In-scope*)
 
 ---
 
 ## MỤC 3.1.5: BIỂU ĐỒ HOẠT ĐỘNG LIÊN THÔNG (`Activity / BPMN – UC-10..UC-12`)
 
-*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/UC10_12_Installment_Activity_Role4.drawio`)*
+*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/01_Activity_Installment_Workflow_UC10-UC12.drawio`)*
 
-![Hình 3.1: Biểu đồ Hoạt động Liên thông UC-10..UC-12](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/UC10_12_Installment_Activity_Role4.png)
+![Hình 3.1: Biểu đồ Hoạt động Liên thông UC-10..UC-12](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/01_Activity_Installment_Workflow_UC10-UC12.png)
 
 ---
 
@@ -33,7 +33,7 @@
 | **5. Luồng thay thế & Ngoại lệ (Alternative / Exception Flows)** | - **EF-01 (Thiếu Consent Luật 91/2025 & NĐ 356/2025, sai Email `.edu.vn`, CCCD không đủ 12 số hoặc tệp > 5MB / sai MIME):** Hệ thống trả lỗi `400 Bad Request`, hiển thị thông báo chi tiết và không ghi nhận hồ sơ.<br>- **EF-02 (Vi phạm Rate Limit hoặc nằm trong Blacklist):** Hệ thống chặn ngay và trả `HTTP 429` (cooldown) hoặc `HTTP 403` (Blacklisted theo `IP`/`USER`/`PHONE`/`CCCD_HASH`).<br>- **EF-03 (Reviewer cố bấm Duyệt Lớp 2 trước khi Duyệt Lớp 1 – `TC-13`):** `GF_Installment_Review` kiểm tra Atomic Conditional Update yêu cầu trạng thái hiện tại là `L1_DOCS_VERIFIED`, nếu không trả lỗi `gf_invalid_state` và giữ nguyên trạng thái.<br>- **EF-04 (Từ chối hoặc phát hiện giả mạo):** Reviewer nhập lý do từ chối hoặc chọn *"Từ chối + Blacklist"* $\rightarrow$ bọc MySQL Transaction chuyển hồ sơ sang `REJECTED` / `BLACKLISTED`, đơn hàng sang `CANCELLED` và ghi `cccd_hash` vào `wp_gf_fraud_blacklist`.<br>- **EF-05 (Kho cố chuyển đơn Laptop/PC sang `SHIPPING` khi thiếu `S/N` – `TC-15`):** Hook `woocommerce_order_status_changed` chặn chuyển trạng thái, hoàn nguyên trạng thái cũ và báo lỗi đỏ nhắc nhập S/N.<br>- **EF-06 (Thiếu cấu hình khóa VNPay trên WooCommerce Blocks Checkout – `FIX-20`):** `GF_Gateway_VNPay_WC::validate_fields()` chặn sớm và trả lỗi tiếng Việt rõ ràng qua Store API (`HTTP 400`). |
 | **6. Quy tắc nghiệp vụ (Business Rules)** | - **BR-01 (Công thức tính trả góp & Làm tròn):** Tiền trả trước $D = P \times r_{\text{down}}$ (`20%`–`50%`); gốc vay $L = P - D$; tổng lãi phẳng $I = L \times r_{\text{int}} \times N$ (`0%` cho 3 tháng, `1.2%/tháng` cho 6 tháng, `1.5%/tháng` cho 12 tháng); tiền góp hàng tháng $M = \text{round}((L + I) / N, -3)$ (làm tròn hàng nghìn VNĐ).<br>- **BR-02 (Bảo vệ dữ liệu cá nhân theo Luật 91/2025/QH15 & NĐ 356/2025/NĐ-CP):** Bắt buộc tick đồng ý (`consent_nd13_accepted = 1` — tên cột giữ tương thích ngược từ lúc khởi tạo CSDL, thay thế NĐ 13/2023/NĐ-CP); tuyệt đối không lưu số CCCD plain-text (chỉ lưu `cccd_hash` bằng `HMAC-SHA256` kèm server pepper); tệp ảnh CCCD & Thẻ SV phải mã hóa `AES-256-CBC` và lưu ngoài webroot (`/var/www/gf-vault/`).<br>- **BR-03 (Duyệt 2 lớp tuần tự & Chống Race Condition):** Bắt buộc đi qua `SUBMITTED` $\rightarrow$ `L1_DOCS_VERIFIED` $\rightarrow$ `APPROVED_WAITING_DOWNPAYMENT` bằng Atomic Conditional Update; không cho phép duyệt tắt Lớp 2.<br>- **BR-04 (Chống gian lận & Chống Double Charge):** Kiểm tra Blacklist 4 chiều (`IP`, `USER`, `PHONE` chuẩn hóa `+84`, `CCCD_HASH`); khóa OTP 3DS 15 phút sau 5 lần nhập sai; tách biệt chữ ký HMAC (`3ds` vs `ipn`), dùng `idempotency_key` và đối soát `QueryDR` khi rớt mạng.<br>- **BR-05 (Ràng buộc S/N & Hậu mãi RMA):** Mọi đơn Laptop/PC bắt buộc gắn `serial_number` duy nhất (`UNIQUE`) trước khi chuyển `SHIPPING`/`COMPLETED` (miễn cho phụ kiện Gear/Linh kiện); yêu cầu `RETURN`/`EXCHANGE` chỉ hợp lệ trong vòng **15 ngày** kể từ ngày giao hàng và thực thi trong Transaction `REPEATABLE READ` + `GET_LOCK`. |
 | **7. Yêu cầu Dữ liệu & Giao diện (Data, API & Schema Specs)** | - **REST API nội bộ (`rest_api_init`):**<br>  - `GET /wp-json/gearforge/v1/installment-calc?price=20000000&down_pct=30&months=6`<br>    Trả về JSON: `{"price":20000000,"down_pct":30,"months":6,"downpayment_amount":6000000,"loan_principal":14000000,"total_interest":1008000,"monthly_amount":2501000}`.<br>  - `POST /wp-json/gearforge/v1/installment-apply`: Nộp hồ sơ trả góp kèm upload 2 ảnh CCCD/Thẻ SV mã hóa AES-256-CBC.<br>  - `POST /wp-json/gearforge/v1/payment-sandbox/session`: Khởi tạo phiên thanh toán Sandbox 3D-Secure có chữ ký HMAC (TTL 15 phút).<br>  - `POST /wp-json/gearforge/v1/payment-sandbox/ipn` & `GET /wp-json/gearforge/v1/payment-sandbox/query/{order_id}`: Nhận Webhook IPN và đối soát chủ động `QueryDR`.<br>  - `GET/POST /wp-json/gearforge/v1/vnpay-ipn`: Nhận IPN chuẩn VNPay 2.1.0 (`HMAC-SHA512`).<br>  - `GET /wp-json/gearforge/v1/oms-status/{order_id}`: Trả về JSON trạng thái tổng hợp `OrderStatus` + `InstallmentApplicationStatus` + mảng `serial_numbers` + `invoice_download_url`.<br>  - `POST /wp-json/gearforge/v1/rma-request` & `GET /wp-json/gearforge/v1/rma-status/{order_id}`: Gửi và tra cứu yêu cầu Đổi trả / Bảo hành (RMA).<br>- **5 Bảng MySQL mở rộng:** `wp_gf_installment_plans`, `wp_gf_installment_applications`, `wp_gf_order_serials`, `wp_gf_fraud_blacklist`, `wp_gf_rma_requests`. |
-| **8. Tiêu chí nghiệm thu (Acceptance Criteria – Chuẩn BDD)** | - **Scenario 1 (`TC-12` – Công thức tính trả góp 6 tháng):**<br>  `Given` máy giá `20.000.000đ`, trả trước `30%` (`6.000.000đ`), kỳ hạn `6 tháng` (`1.2%/tháng`)<br>  `When` gọi `GET /wp-json/gearforge/v1/installment-calc`<br>  `Then` trả về `downpayment_amount = 6000000`, `loan_principal = 14000000`, `total_interest = 1008000`, `monthly_amount = 2501000`.<br>- **Scenario 2 (`TC-05` & `TC-06` – Bảo mật theo Luật 91/2025/QH15 & NĐ 356/2025/NĐ-CP):**<br>  `Given` sinh viên nộp hồ sơ không tick Consent hoặc cố truy cập URL trực tiếp file ảnh CCCD<br>  `When` gửi form hoặc mở URL ẩn danh<br>  `Then` form bị chặn khi thiếu Consent; ảnh đã mã hóa AES-256-CBC ngoài webroot không thể truy cập trực tiếp.<br>- **Scenario 3 (`TC-13` – Tuần tự Duyệt Lớp 1 $\rightarrow$ Lớp 2):**<br>  `Given` hồ sơ ở trạng thái `SUBMITTED`<br>  `When` Reviewer thử Duyệt Lớp 2 nhảy cóc, sau đó thực hiện đúng Lớp 1 rồi Lớp 2<br>  `Then` gọi nhảy cóc bị chặn (`gf_invalid_state`); thực hiện đúng tuần tự chuyển thành `L1_DOCS_VERIFIED` $\rightarrow$ `APPROVED_WAITING_DOWNPAYMENT`.<br>- **Scenario 4 (`TC-14`, `TC-15`, `TC-16` – 3DS/VNPay, Chặn thiếu S/N & PDF T-VAN):**<br>  `Given` hồ sơ đã duyệt trả trước qua Sandbox 3DS / VNPay 2.1.0 (`PROCESSING`) nhưng chưa nhập S/N<br>  `When` Admin chuyển đơn sang `SHIPPING` trước rồi mới gán S/N và xuất Hóa đơn PDF<br>  `Then` lần chuyển thiếu S/N bị chặn; sau khi gán S/N duy nhất vào `wp_gf_order_serials` thì xuất kho thành công và tải được file `.pdf` có đủ S/N + VAT 8%–10%. |
+| **8. Tiêu chí nghiệm thu (Acceptance Criteria – Chuẩn BDD)** | - **Scenario 1 (`TC-12` – Công thức tính trả góp 6 tháng):**<br>  `Given` máy giá `20.000.000đ`, trả trước `30%` (`6.000.000đ`), kỳ hạn `6 tháng` (`1.2%/tháng`)<br>  `When` gọi `GET /wp-json/gearforge/v1/installment-calc`<br>  `Then` trả về `downpayment_amount = 6000000`, `loan_principal = 14000000`, `total_interest = 1008000`, `monthly_amount = 2501000`.<br>- **Scenario 2 (`TC-05` & `TC-06` – Bảo mật theo Luật 91/2025/QH15 & NĐ 356/2025/NĐ-CP):**<br>  `Given` sinh viên nộp hồ sơ không tick Consent hoặc cố truy cập URL trực tiếp file ảnh CCCD<br>  `When` gửi form hoặc mở URL ẩn danh<br>  `Then` form bị chặn khi thiếu Consent; ảnh đã mã hóa AES-256-CBC ngoài webroot không thể truy cập trực tiếp.<br>- **Scenario 3 (`TC-13` – Tuần tự Duyệt Lớp 1 $\rightarrow$ Lớp 2):**<br>  `Given` hồ sơ ở trạng thái `SUBMITTED`<br>  `When` Reviewer thử Duyệt Lớp 2 nhảy cóc, sau đó thực hiện đúng Lớp 1 rồi Lớp 2<br>  `Then` gọi nhảy cóc bị chặn (`gf_invalid_state`); thực hiện đúng tuần tự chuyển thành `L1_DOCS_VERIFIED` $\rightarrow$ `APPROVED_WAITING_DOWNPAYMENT`.<br>- **Scenario 4 (`TC-14`, `TC-15`, `TC-16` – 3DS/VNPay, Chặn thiếu S/N & Hóa đơn PDF (mô phỏng)):**<br>  `Given` hồ sơ đã duyệt trả trước qua Sandbox 3DS / VNPay 2.1.0 (`PROCESSING`) nhưng chưa nhập S/N<br>  `When` Admin chuyển đơn sang `SHIPPING` trước rồi mới gán S/N và xuất Hóa đơn PDF<br>  `Then` lần chuyển thiếu S/N bị chặn; sau khi gán S/N duy nhất vào `wp_gf_order_serials` thì xuất kho thành công và tải được file `.pdf` có đủ S/N + VAT 8%–10%. |
 
 ---
 
@@ -41,9 +41,9 @@
 
 > **Ghi chú phạm vi:** Sơ đồ thể hiện đủ **14 lớp/module GF_\*** thuộc nhánh `role4-backend-payment` (13 class PHP + module bootstrap `GF_Core`). Trên nhánh tích hợp `integrate/riot-xgear-h1` còn có thêm 4 lớp mở rộng từ Role 1/2/3 (`GF_Compare_Specs`, `GF_RBAC`, `GF_Fraud_Guard`, `GF_Gateway_Sandbox_WC`) nằm ngoài phạm vi chi tiết Role 4.
 
-*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/ClassDiagram_Backend_Role4.drawio`)*
+*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/02_ClassDiagram_Backend_GearForgeCore_Role4.drawio`)*
 
-![Hình 3.2: Biểu đồ Lớp Chi tiết Phân hệ Backend gearforge-core Role 4](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/ClassDiagram_Backend_Role4.png)
+![Hình 3.2: Biểu đồ Lớp Chi tiết Phân hệ Backend gearforge-core Role 4](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/02_ClassDiagram_Backend_GearForgeCore_Role4.png)
 
 ---
 
@@ -51,25 +51,25 @@
 
 ### 3.5.4.1. Biểu đồ Tuần tự Trả góp & Duyệt 2 lớp (`Sequence Diagram – UC-10 & UC-11`)
 
-*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/UC10_11_Installment_Sequence_Role4.drawio`)*
+*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/03_Sequence_Installment_TwoLayerApproval_UC10-UC11.drawio`)*
 
-![Hình 3.3: Biểu đồ Tuần tự UC-10 & UC-11](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/UC10_11_Installment_Sequence_Role4.png)
+![Hình 3.3: Biểu đồ Tuần tự UC-10 & UC-11](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/03_Sequence_Installment_TwoLayerApproval_UC10-UC11.png)
 
 ---
 
-### 3.5.4.2. Biểu đồ Tuần tự Gắn Serial Number & Xuất Hóa đơn PDF T-VAN (`Sequence Diagram – UC-12`)
+### 3.5.4.2. Biểu đồ Tuần tự Gắn Serial Number & Xuất Hóa đơn PDF (mô phỏng) (`Sequence Diagram – UC-12`)
 
-*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/UC12_Serial_Invoice_Sequence_Role4.drawio`)*
+*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/04_Sequence_SerialAssignment_InvoicePDF_UC12.drawio`)*
 
-![Hình 3.4: Biểu đồ Tuần tự Gắn Serial Number & Xuất Hóa đơn PDF T-VAN UC-12](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/UC12_Serial_Invoice_Sequence_Role4.png)
+![Hình 3.4: Biểu đồ Tuần tự Gắn Serial Number & Xuất Hóa đơn PDF (mô phỏng) UC-12](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/04_Sequence_SerialAssignment_InvoicePDF_UC12.png)
 
 ---
 
 ### 3.5.4.3. Biểu đồ Tuần tự Đổi trả / Bảo hành (`Sequence Diagram – RMA`)
 
-*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/RMA_Sequence_Role4.drawio`)*
+*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/05_Sequence_Warranty_ReturnExchange_RMA.drawio`)*
 
-![Hình 3.5: Biểu đồ Tuần tự Đổi trả / Bảo hành RMA](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/RMA_Sequence_Role4.png)
+![Hình 3.5: Biểu đồ Tuần tự Đổi trả / Bảo hành RMA](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/05_Sequence_Warranty_ReturnExchange_RMA.png)
 
 ---
 
@@ -86,9 +86,9 @@ Hệ thống áp dụng kiến trúc **mở rộng không xâm lấn (Non-intrus
 - `wp_users` (`1`) — (`0..N`) `wp_gf_fraud_blacklist`: Ghi nhận quản trị viên (`StoreAdmin` / `InstallmentReviewer`) đã tạo quy tắc chặn gian lận.
 - `wp_wc_orders` (`1`) — (`0..N`) `wp_gf_rma_requests` và `wp_users` (`1`) — (`0..N`) `wp_gf_rma_requests`: Lưu yêu cầu đổi trả / bảo hành (RMA) gắn với đơn hàng và `serial_number` thiết bị.
 
-*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/ERD_GearForge_Role4.drawio`)*
+*(File nguồn Draw.io: `2. Quy ước và Sơ đồ UML/role4_diagrams/06_ERD_Database_Schema_5CustomTables_GearForge.drawio`)*
 
-![Mô hình Thực thể Kết hợp ERD GearForge Role 4](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/ERD_GearForge_Role4.png)
+![Mô hình Thực thể Kết hợp ERD GearForge Role 4](../2.%20Quy%20ước%20và%20Sơ%20đồ%20UML/role4_diagrams/06_ERD_Database_Schema_5CustomTables_GearForge.png)
 
 ---
 
@@ -303,7 +303,7 @@ CREATE TABLE IF NOT EXISTS wp_gf_rma_requests (
    - Phiên thanh toán cọc trả trước có thời hạn TTL 15 phút và chữ ký HMAC tách biệt ngữ cảnh (`3ds|...` vs `ipn|...|txn_ref`) chống OTP Bypass; sau khi nhập OTP `123456`, đơn hàng chuyển `PROCESSING` và hồ sơ chuyển `ACTIVE_INSTALLMENT`. Cả 2 cổng `gearforge_sandbox` và `gearforge_vnpay_sandbox` đã được tích hợp đầy đủ lên trang `/checkout/` chuẩn WooCommerce Blocks (`FIX-20`).
    - *(Ảnh minh chứng: `Ảnh minh chứng Role 4/3_Sandbox_3DS_Payment.png`)*
 
-### 5.2.5. Gán mã Serial Number (S/N), Hóa đơn PDF T-VAN, Quản lý RMA & Tổng hợp Nâng cấp Bảo mật
+### 5.2.5. Gán mã Serial Number (S/N), Hóa đơn PDF (mô phỏng), Quản lý RMA & Tổng hợp Nâng cấp Bảo mật
 1. **Ràng buộc Serial Number chống đánh tráo linh kiện (`TC-15`):**
    - Tham khảo mô hình tra cứu S/N / Service Tag của **Asus, Lenovo, Apple, Dell**. Meta Box trong chi tiết đơn hàng WP Admin cho phép gắn S/N duy nhất vào bảng `wp_gf_order_serials`. Hook `woocommerce_order_status_changed` tự động chặn và hoàn nguyên trạng thái nếu cố chuyển đơn Laptop/PC sang `SHIPPING` khi thiếu S/N.
    - *(Ảnh minh chứng: `Ảnh minh chứng Role 4/4_WP_Admin_Serial_Box.png`)*
@@ -346,6 +346,6 @@ Trên nền tảng kiến trúc Microkernel (`gearforge-core`) đã chuẩn hóa
 
 | Hệ thống / Vai trò | Đường dẫn truy cập | Tài khoản (Username) | Mật khẩu (Password) | Mục đích sử dụng |
 | :--- | :--- | :--- | :--- | :--- |
-| **WordPress Admin** (`StoreAdmin` / `InstallmentReviewer`) | `http://localhost:8080/wp-admin` | `admin` | `admin123` | Quản lý sản phẩm, Duyệt hồ sơ trả góp 2 lớp, Gán S/N, Xuất PDF T-VAN |
+| **WordPress Admin** (`StoreAdmin` / `InstallmentReviewer`) | `http://localhost:8080/wp-admin` | `admin` | `admin123` | Quản lý sản phẩm, Duyệt hồ sơ trả góp 2 lớp, Gán S/N, Xuất Hóa đơn PDF (mô phỏng) |
 | **Tài khoản Sinh viên** (`StudentCustomer`) | `http://localhost:8080/wp-login.php` | `user` (`24521027@gm.uit.edu.vn`) | `admin123` | Đăng nhập khách hàng sinh viên test đặt hàng, trả góp, theo dõi OMS |
 | **phpMyAdmin** (MySQL 8.0 – DB `gearforge_db`) | `http://localhost:8081` | `gf_user` | `admin123` | Kiểm tra trực tiếp 5 bảng mở rộng `wp_gf_*` và dữ liệu seed |
